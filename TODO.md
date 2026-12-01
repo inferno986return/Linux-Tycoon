@@ -30,11 +30,12 @@ These are things I want to achieve before this game hits v1.0 and I am confident
 * Volunteer and new hire trickle slows down are a certain amount. Sacrificing volunteers slightly reduces the probability of new volunteers to a point (negative logarithm)
 * Show time on the track in the MP3 Player next to the song name.
 * Edit Package sorter categories for Selected and Unselected - I want the sorters to be robust as I want more packages in-game.
+* Tooltip over the calendar for the in-game seconds passed.
 
 ## Long-term
 * Dedicated GitHub website - would be cool if it had the same blue window design using Hugo or something.
 * Actually compile the game for Windows and GNU/Linux, then test the "Fullscreen" checkbox in the "Settings" actually works.
-* Add a localisation for Esperanto to pave the way for translations.
+* Add a localisation for Esperanto to pave the way for translations - I don't see the harm in placeholder translations with (placeholder) after them for French, Spanish, Italian, German, Maltese, etc.
 * Implement multiplayer exactly as Bryan Lunduke intended and enable the "Run Server" and "Online Game" buttons in the Main Menu.
 * Other single player modes - I would like getting a certain rank or higher within 1 year or 2 years with balancing adjustments made (or even player-set parameters like FNAF's "Custom Night")
 * Achievements (though I like the Newgrounds term of "medals" too) for playing for 10, 20, 500 and 100 years, reaching the top 10, then number 1 and keeping number 1 for at least 1 year, getting 100,000 and then 150,000 users, exceeding 700MB (Got a flash drive?), etc.
