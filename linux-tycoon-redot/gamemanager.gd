@@ -86,12 +86,15 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("CinnamonToast", 2, "Warm, familiar desktop environment with a start menu right where you expect it.", true, 6, 16, 45, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("TileMaster 9000", 0, "Tiling window manager. Your mouse is now purely decorative.", true, 19, 5, 3, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("Retro95 DE", 1, "Looks suspiciously like a 1995 desktop. Nostalgic gray bevels everywhere.", true, 8, 14, 35, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("FeatherWM", 0, "Featherweight stacking window manager. Boots in 0.4 seconds on a toaster.", true, 16, 7, 2, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("BoxyDE", 1, "Crisp, snappy classic desktop that stays out of your way and sips RAM.", true, 9, 13, 18, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("CosmicShell", 3, "Brand-new desktop rewritten from scratch in a memory-safe language. Shiny and occasionally spicy.", true, 13, 15, 140, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("WobblyWindowz", 4, "3D spinning desktop cubes and flaming windows. Mandatory for 2007 YouTube videos.", true, 7, 16, 220, T.DESKTOP_ENVIRONMENT, 1))
 	# Web Browsers
 	packages_available.append(PackageData.new("FlamingRodent", 4, "A big, powerful web browser. Lots of features and lots of extensions.", true, 3, 15, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("ShmoogleShrome", 2, "Lightweight and superfast web browser.", true, 3, 10, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("Text-O-Web", 0, "A Text-only web browser that runs in the Terminal.", true, 20, 0, 1, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("MidoriMint", 1, "Speedy lightweight browser built for netbooks and ancient laptops.", true, 8, 9, 14, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("BraveSirRobin", 2, "Privacy-focused browser that boldly runs away from trackers.", true, 7, 13, 85, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("BloatBrowse", 4, "Eats 8 GB of RAM just to render a grocery list, yet everyone uses it.", false, 0, 18, 240, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("OnionPeeler", 1, "Routes your traffic through seventeen countries so nobody knows you're googling pizza recipes.", true, 17, 8, 95, T.WEB_BROWSER, 1))
@@ -101,6 +104,7 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("ReallyFreeOffice", 4, "A big, powerful office suite.", true, 5, 15, 60, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("SpAnDeX", 1, "Hard to use and complicated way to build documents.", true, 15, 2, 3, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("OkayOffice", 1, "This office suite... is pretty ok.", true, 10, 10, 40, T.OFFICE_SUITE, 1))
+	packages_available.append(PackageData.new("TinyWrite", 0, "Fast, no-nonsense word processor. Opens instantly without a splash screen.", true, 7, 11, 9, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("MegaSheet Studio", 3, "Enterprise spreadsheet and presentation powerhouse. Ships with 400 fonts.", false, 1, 17, 220, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("MarkDowner", 0, "Plain-text note and document writer. Real nerds don't need ribbons.", true, 16, 11, 8, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("OnlySheets", 2, "Pixel-perfect compatibility with corporate spreadsheets, at the cost of a chunky installer.", true, 5, 15, 310, T.OFFICE_SUITE, 1))
@@ -111,6 +115,8 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("BurstABubble", 0, "There are bubbles. You hate bubbles. Pop those bubbles.", true, 0, 20, 25, T.GAME, 1))
 	packages_available.append(PackageData.new("JustCards", 0, "It's a card game.", true, 0, 5, 20, T.GAME, 1))
 	packages_available.append(PackageData.new("TapYerToes", 1, "Tap your toes to the beat of very boring music.", true, 0, 1, 15, T.GAME, 1))
+	packages_available.append(PackageData.new("MineSweeperix", 0, "Click squares, dodge mines, pretend you're working on spreadsheets.", true, 4, 14, 3, T.GAME, 1))
+	packages_available.append(PackageData.new("TuxRacer Classic", 1, "Slide down snowy mountains on your belly collecting herring.", true, 6, 15, 28, T.GAME, 1))
 	packages_available.append(PackageData.new("CityMax", 2, "Design and run a very fancy city.", false, 0, 15, 120, T.GAME, 1))
 	packages_available.append(PackageData.new("CouchTrainer", 3, "Teach a couch how to be a good couch.", true, 0, 5, 65, T.GAME, 1))
 	packages_available.append(PackageData.new("SuperPenguinKart", 1, "High-octane 3D mascot kart racing with suspiciously slippery ice tracks.", true, 8, 15, 180, T.GAME, 1))
@@ -123,6 +129,7 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("RoguelikeASCII", 0, "You are an '@' fighting a 'D' in a dungeon. Somehow the deepest game ever made.", true, 20, 6, 2, T.GAME, 1))
 	# Graphics Editing
 	packages_available.append(PackageData.new("PixelPusher", 0, "A very simple image editor.", true, 1, 2, 2, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("QuickView", 0, "Instant image viewer and cropper. Opens JPEGs before you release the mouse button.", true, 6, 10, 5, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("The Dork", 2, "Robust, powerful graphics editor.", true, 5, 12, 65, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("Pictures-In-Folders", 0, "A simple photo gallery for organizing images.", true, 0, 8, 8, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("PainterMcPaint", 1, "Good for painting. Bad for anything else.", true, 0, 3, 150, T.GRAPHICS_EDITING, 1))
@@ -132,6 +139,7 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("SpriteForge", 1, "Dedicated pixel-art and animation studio for retro indie game devs.", true, 12, 13, 30, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("CADWorks Pro", 3, "Parametric 3D CAD suite for designing 3D-printed brackets and rocket parts.", true, 13, 11, 580, T.GRAPHICS_EDITING, 1))
 	# Programming
+	packages_available.append(PackageData.new("NanoPad", 0, "Friendly terminal text editor that politely prints the exit shortcut at the bottom.", true, 12, 13, 2, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("LunarBlackout", 4, "A good, flexible integrated development environment.", true, 10, 4, 120, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("JustPascal", 0, "Pascal programming tools.", true, 11, 1, 40, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("Lunduke Development Kit", 0, "The most awesome programming language. Ever.", true, 15, 15, 10, T.PROGRAMMING, 1))
@@ -148,12 +156,14 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("Chatchatchat", 1, "You know. For chatting.", true, 0, 5, 50, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("Fir", 0, "Terminal-only email client. ", true, 5, 1, 1, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("IRC-o-Matic", 3, "The only IRC client that matters.", true, 4, 2, 6, T.COMMUNICATION, 1))
+	packages_available.append(PackageData.new("PigeonIM", 1, "Multi-protocol instant messenger uniting six chat networks nobody uses anymore.", true, 7, 12, 16, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("WhisperNet", 1, "Encrypted chat and voice app for the delightfully paranoid.", true, 11, 13, 70, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("FederateChat", 2, "Decentralized encrypted chat protocol. Explaining how federation works takes 45 minutes.", true, 15, 10, 90, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("GamerSpeak", 2, "Voice, video, and memes for gaming communities. Runs in a heavy web wrapper.", false, 2, 19, 210, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("VideoMeetup", 3, "Corporate video conferencing app. 'Sorry, I think you're on mute!'", false, 1, 16, 175, T.COMMUNICATION, 1))
 	# Utility
 	packages_available.append(PackageData.new("Calculator", 0, "You do want a calculator, don't you?", true, 0, 1, 1, T.UTILITY, 1))
+	packages_available.append(PackageData.new("ZipZap Archiver", 0, "Extracts .tar.gz, .zip, and .7z without making you remember tar flags.", true, 8, 13, 6, T.UTILITY, 1))
 	packages_available.append(PackageData.new("DiskSlicer", 0, "Graphical partition manager. Great for dual-booting or accidentally wiping drives.", true, 10, 11, 12, T.UTILITY, 1))
 	packages_available.append(PackageData.new("SysPeek", 0, "Colorful terminal process monitor that makes you look like a movie hacker.", true, 13, 12, 4, T.UTILITY, 1))
 	packages_available.append(PackageData.new("TimeVault Backup", 1, "Automated system snapshots so a bad update only ruins 5 minutes of your day.", true, 8, 14, 35, T.UTILITY, 1))
@@ -162,6 +172,7 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("WineGlass Layer", 3, "Compatibility layer that lets legacy Windews apps run natively on Linux.", true, 13, 18, 340, T.UTILITY, 1))
 	# Multimedia
 	packages_available.append(PackageData.new("Video Player Thing", 1, "Plays videos. Sometimes. Then it crashes.", true, 0, 1, 10, T.MULTIMEDIA, 1))
+	packages_available.append(PackageData.new("AmpBox Player", 0, "Classic skinnable MP3 player that really whips the penguin's tail.", true, 9, 14, 11, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("vidCastGrabber", 1, "Downloads and plays video podcasts.", true, 0, 3, 55, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("emTeeVee", 2, "Automatically generates music videos.", false, 0, 2, 120, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("StreamCaster Pro", 2, "Live video broadcasting and screen recording studio for Linux streamers.", true, 9, 17, 160, T.MULTIMEDIA, 1))
@@ -222,23 +233,24 @@ func _init_rival_ai(stagger_dates: bool = false) -> void:
 			var games := d.get_package_count_by_type(PackageData.SoftwareType.GAME)
 			if nerd >= pop + 10:
 				d.ai_personality = "nerd"
-			elif games >= 2:
+			elif games >= 2 and sz >= 300:
 				d.ai_personality = "gaming"
-			elif sz > 0 and sz <= 140:
+			elif sz > 0 and sz <= 165:
 				d.ai_personality = "minimalist"
-			elif pop >= 45:
+			elif pop >= 55:
 				d.ai_personality = "mainstream"
 			else:
 				d.ai_personality = "balanced"
 		if d.ai_release_interval <= 0:
 			match d.ai_personality:
-				"nerd": d.ai_release_interval = randi_range(95, 145)
-				"gaming": d.ai_release_interval = randi_range(115, 165)
-				"mainstream": d.ai_release_interval = randi_range(150, 200)
-				"minimalist": d.ai_release_interval = randi_range(140, 210)
-				_: d.ai_release_interval = randi_range(120, 195)
+				"nerd": d.ai_release_interval = randi_range(85, 135)
+				"gaming": d.ai_release_interval = randi_range(100, 150)
+				"mainstream": d.ai_release_interval = randi_range(130, 185)
+				"minimalist": d.ai_release_interval = randi_range(135, 205)
+				_: d.ai_release_interval = randi_range(115, 175)
 			if stagger_dates and d.packages_included.size() > 0:
 				d.released_date = the_date - randi_range(10, d.ai_release_interval - 10) * 86400
+				d.released_bugs = d.get_distro_bugs()
 
 func get_distro(i: int) -> DistroData:
 	return my_distro if i == -1 else other_distros[i]
@@ -330,27 +342,78 @@ func _pick_active_rival() -> DistroData:
 		return null
 	return active.pick_random()
 
-func _score_package_for_rival(d: DistroData, p: PackageData) -> float:
+func _rival_taste_bias(distro_name: String, pkg_name: String) -> float:
+	var h := absi((distro_name + ":" + pkg_name).hash()) % 801
+	return (float(h) / 100.0) - 4.0
+
+func _get_rival_size_budget(d: DistroData) -> int:
+	if d.ai_personality == "minimalist":
+		var min_cap := 1600 if has_entered_usb_era else (850 if has_entered_dvd_era else 260)
+		return mini(max_media_mb, min_cap)
+	return maxi(200, int(float(max_media_mb) * 0.94))
+
+func _score_package_for_rival(d: DistroData, p: PackageData, size_budget: int, is_currently_included: bool = false) -> float:
 	if p.is_abandoned:
-		return -50.0
-	var score := float(p.popularity) * 1.4 + float(p.nerd_cred) * 1.0 - float(p.bugs) * 3.5 - float(p.size_in_mb) * 0.03
+		return -60.0
+
+	var T := PackageData.SoftwareType
+	var cat_count := d.get_package_count_by_type(p.type_of_software)
+	if is_currently_included:
+		cat_count = maxi(0, cat_count - 1)
+
+	var size_ratio := float(p.size_in_mb) / maxf(100.0, float(size_budget))
+	var size_weight := 14.0
+	var score := float(p.popularity) * 1.4 + float(p.nerd_cred) * 1.1 - float(p.bugs) * 3.5
+
 	match d.ai_personality:
 		"nerd":
-			score += float(p.nerd_cred) * 1.8 - (18.0 if not p.is_open_source else 0.0)
+			size_weight = 18.0
+			score += float(p.nerd_cred) * 1.6 - (22.0 if not p.is_open_source else 0.0)
+			if p.type_of_software in [T.PROGRAMMING, T.UTILITY]:
+				score += 6.0
 		"mainstream":
+			size_weight = 10.0
 			score += float(p.popularity) * 1.6
+			if p.popularity <= 2:
+				score -= 4.0
 		"minimalist":
-			score -= float(p.size_in_mb) * 0.14
-			if p.size_in_mb <= 50:
-				score += 12.0
+			size_weight = 38.0
+			if p.size_in_mb <= 35 and (p.popularity + p.nerd_cred) >= 12:
+				score += 14.0
 		"gaming":
-			if p.type_of_software == PackageData.SoftwareType.GAME or p.type_of_software == PackageData.SoftwareType.MULTIMEDIA:
-				score += 22.0
-	# Bonus if the distro is missing a core software category
-	var T := PackageData.SoftwareType
-	if p.type_of_software in [T.DESKTOP_ENVIRONMENT, T.WEB_BROWSER, T.OFFICE_SUITE, T.GAME, T.UTILITY]:
-		if d.get_package_count_by_type(p.type_of_software) == 0:
-			score += 25.0
+			size_weight = 10.0
+			if p.type_of_software == T.GAME or p.type_of_software == T.MULTIMEDIA:
+				score += 20.0
+			elif p.type_of_software == T.UTILITY and p.popularity >= 15:
+				score += 8.0
+		_:
+			size_weight = 14.0
+			score -= float(p.bugs) * 2.0
+
+	score -= size_ratio * size_weight
+
+	# Category coverage & saturation control so rivals build coherent distros instead of stacking 4 DEs
+	match p.type_of_software:
+		T.DESKTOP_ENVIRONMENT:
+			score += 32.0 if cat_count == 0 else -28.0 * float(cat_count)
+		T.WEB_BROWSER:
+			score += 28.0 if cat_count == 0 else -18.0 * float(cat_count)
+		T.OFFICE_SUITE:
+			score += 22.0 if cat_count == 0 else -14.0 * float(cat_count)
+		T.GAME:
+			if cat_count == 0:
+				score += 18.0
+			elif d.ai_personality != "gaming" and cat_count >= 2:
+				score -= 4.0 * float(cat_count - 1)
+			elif d.ai_personality == "gaming" and cat_count >= 5:
+				score -= 4.0 * float(cat_count - 4)
+		_:
+			if cat_count == 0:
+				score += 16.0
+			elif cat_count >= 2:
+				score -= 5.0 * float(cat_count - 1)
+
+	score += _rival_taste_bias(d.name, p.name)
 	return score
 
 func _update_rival_ai() -> void:
@@ -361,85 +424,157 @@ func _update_rival_ai() -> void:
 			continue
 		if d.ai_release_interval <= 0:
 			_init_rival_ai(false)
-		# Modest background bug maintenance scaled by distro size
+		# Targeted background bug maintenance scaled by distro size (prioritizes buggiest package)
 		if d.users >= 1000:
-			var fix_chance := clampi(180 - int(log(float(d.users)) * 12.0), 40, 140)
+			var fix_chance := clampi(220 - int(log(float(d.users)) * 14.0), 55, 165)
 			if randi_range(1, fix_chance) == 1:
-				var buggy_idxs: Array[int] = []
+				var min_bugs := 1 if _get_rival_rank(d) <= 5 else 2
+				var buggiest_idx := -1
+				var max_bugs := min_bugs - 1
 				for pkg_idx in d.packages_included:
-					if packages_available[pkg_idx].bugs > 0:
-						buggy_idxs.append(pkg_idx)
-				if not buggy_idxs.is_empty():
-					packages_available[buggy_idxs.pick_random()].remove_a_bug()
+					var b := packages_available[pkg_idx].bugs
+					if b > max_bugs:
+						max_bugs = b
+						buggiest_idx = pkg_idx
+				if buggiest_idx != -1:
+					packages_available[buggiest_idx].remove_a_bug()
 		# Periodic release & lineup adaptation
 		if d.get_distro_age_in_days() >= d.ai_release_interval:
 			_rival_release_and_adapt(d)
 
+func _pick_best_rival_candidate(d: DistroData, size_budget: int, cur_size: int) -> Dictionary:
+	var best_candidates: Array[Dictionary] = []
+	for i in range(packages_available.size()):
+		if d.is_package_in_distro(i):
+			continue
+		var p := packages_available[i]
+		if cur_size + p.size_in_mb > size_budget:
+			continue
+		var sc := _score_package_for_rival(d, p, size_budget, false)
+		if sc > 6.0:
+			best_candidates.append({"idx": i, "score": sc})
+	if best_candidates.is_empty():
+		return {}
+	best_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+	var top_n := mini(3, best_candidates.size())
+	return best_candidates[randi_range(0, top_n - 1)]
+
 func _rival_release_and_adapt(d: DistroData) -> void:
 	var added_name := ""
 	var dropped_name := ""
-	var size_budget := max_media_mb
-	if d.ai_personality == "minimalist":
-		var min_cap := 1500 if has_entered_usb_era else (900 if has_entered_dvd_era else 350)
-		size_budget = mini(max_media_mb, min_cap)
+	var size_budget := _get_rival_size_budget(d)
+	var under_pressure := d.new_user_change < 0
+	var T := PackageData.SoftwareType
 
-	# 1. Drop abandoned, overly buggy, or oversize packages
-	var worst_idx := -1
-	var worst_score := 999999.0
+	# 1. Emergency trim if bloated past media budget (e.g. after 10/20-year bloat or +15MB event)
+	while d.get_distro_size_in_mb() > size_budget and d.packages_included.size() > 3:
+		var trim_idx := -1
+		var trim_score := 999999.0
+		for pkg_idx in d.packages_included:
+			var p := packages_available[pkg_idx]
+			var s := _score_package_for_rival(d, p, size_budget, true) - float(p.size_in_mb) * 0.05
+			if s < trim_score:
+				trim_score = s
+				trim_idx = pkg_idx
+		if trim_idx == -1:
+			break
+		if dropped_name.is_empty():
+			dropped_name = packages_available[trim_idx].name
+		d.remove_package_from_distro(trim_idx)
+
+	# 2. Drop abandoned or severely buggy (7+ bugs) packages
+	var toxic_idx := -1
+	var toxic_score := 999999.0
 	for pkg_idx in d.packages_included:
 		var p := packages_available[pkg_idx]
-		var s := _score_package_for_rival(d, p)
-		var over_limit := d.get_distro_size_in_mb() > size_budget
-		if p.is_abandoned or p.bugs >= 8 or (over_limit and p.size_in_mb >= 50):
-			if s < worst_score:
-				worst_score = s
-				worst_idx = pkg_idx
-	if worst_idx != -1 and d.packages_included.size() > 3:
-		dropped_name = packages_available[worst_idx].name
-		d.remove_package_from_distro(worst_idx)
+		if p.is_abandoned or p.bugs >= 7:
+			var s := _score_package_for_rival(d, p, size_budget, true)
+			if s < toxic_score:
+				toxic_score = s
+				toxic_idx = pkg_idx
+	if toxic_idx != -1 and d.packages_included.size() > 3:
+		if dropped_name.is_empty():
+			dropped_name = packages_available[toxic_idx].name
+		d.remove_package_from_distro(toxic_idx)
 
-	# 2. Add 1-2 fitting packages (more aggressive when DVD/USB eras open huge headroom)
-	var adds_to_try := 2 if ((has_entered_dvd_era or has_entered_usb_era) and d.get_distro_size_in_mb() < int(size_budget * 0.65)) else 1
-	var max_pkgs := 22 if has_entered_usb_era else (16 if has_entered_dvd_era else 11)
+	# 3. Smart upgrade swap (replace weakest / redundant package if a clearly better upgrade fits)
+	var swaps_to_try := 2 if under_pressure else 1
+	for _s in range(swaps_to_try):
+		if d.packages_included.size() <= 3:
+			break
+		var weakest_idx := -1
+		var weakest_score := 999999.0
+		for pkg_idx in d.packages_included:
+			var p := packages_available[pkg_idx]
+			var s := _score_package_for_rival(d, p, size_budget, true)
+			if s < weakest_score:
+				weakest_score = s
+				weakest_idx = pkg_idx
+		if weakest_idx == -1:
+			break
+		var weak_pkg := packages_available[weakest_idx]
+		var size_without_weak := d.get_distro_size_in_mb() - weak_pkg.size_in_mb
+		var best_up := _pick_best_rival_candidate(d, size_budget, size_without_weak)
+		if not best_up.is_empty() and float(best_up["score"]) >= weakest_score + 10.0:
+			var is_sole_core := weak_pkg.type_of_software in [T.DESKTOP_ENVIRONMENT, T.WEB_BROWSER] and d.get_package_count_by_type(weak_pkg.type_of_software) <= 1
+			var new_pkg := packages_available[int(best_up["idx"])]
+			if not is_sole_core or new_pkg.type_of_software == weak_pkg.type_of_software:
+				if dropped_name.is_empty():
+					dropped_name = weak_pkg.name
+				d.remove_package_from_distro(weakest_idx)
+				d.add_package_to_distro(int(best_up["idx"]))
+				if added_name.is_empty():
+					added_name = new_pkg.name
+
+	# 4. Growth & era expansion scaled by media headroom (no tiny CD-era cap holding back Top 4 rivals!)
+	var max_pkgs := 34 if has_entered_usb_era else (26 if has_entered_dvd_era else 18)
 	if d.ai_personality == "minimalist":
-		max_pkgs = 12 if has_entered_usb_era else (10 if has_entered_dvd_era else 8)
+		max_pkgs = 18 if has_entered_usb_era else (14 if has_entered_dvd_era else 10)
+	var fill_ratio := float(d.get_distro_size_in_mb()) / maxf(1.0, float(size_budget))
+	var adds_to_try := 1
+	if (has_entered_dvd_era or has_entered_usb_era) and fill_ratio < 0.55:
+		adds_to_try = 3
+	elif fill_ratio < 0.70 or under_pressure:
+		adds_to_try = 2
+
 	for _attempt in range(adds_to_try):
 		if d.packages_included.size() >= max_pkgs:
 			break
-		var cur_size := d.get_distro_size_in_mb()
-		var best_candidates: Array[Dictionary] = []
-		for i in range(packages_available.size()):
-			if d.is_package_in_distro(i):
-				continue
-			var p := packages_available[i]
-			if cur_size + p.size_in_mb > size_budget:
-				continue
-			var sc := _score_package_for_rival(d, p)
-			if sc > 5.0:
-				best_candidates.append({"idx": i, "score": sc})
-		if best_candidates.is_empty():
+		var pick := _pick_best_rival_candidate(d, size_budget, d.get_distro_size_in_mb())
+		if pick.is_empty():
 			break
-		best_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
-		var top_n := mini(3, best_candidates.size())
-		var chosen_idx: int = best_candidates[randi_range(0, top_n - 1)]["idx"]
+		var chosen_idx: int = int(pick["idx"])
 		d.add_package_to_distro(chosen_idx)
 		if added_name.is_empty():
 			added_name = packages_available[chosen_idx].name
 
-	# 3. Ship the new release
+	# 5. Ship the new release (+5 base hype, +3 polish bonus if cleaner than previous release)
+	var prev_bugs := d.released_bugs
+	var had_prev := d.released_ver > 0
 	d.hype += 5
+	if had_prev and d.get_distro_bugs() < prev_bugs:
+		d.hype += 3
 	d.release_new_version()
-	# Slight cadence jitter for next cycle
-	d.ai_release_interval = clampi(d.ai_release_interval + randi_range(-15, 15), 90, 230)
 
-	# Announce notable releases from Top 10 rivals so the market feels alive
-	if _get_rival_rank(d) <= 10:
+	# Reactive cadence: tighten cycle when losing users, otherwise normal jitter
+	if under_pressure:
+		d.ai_release_interval = clampi(d.ai_release_interval - randi_range(10, 20), 80, 215)
+	else:
+		d.ai_release_interval = clampi(d.ai_release_interval + randi_range(-12, 15), 85, 215)
+
+	# 6. Focused announcements: Top 5 or direct neighbors (±2 ranks of player) with meaningful news
+	var rival_rank := _get_rival_rank(d)
+	var my_rank := _get_my_rank()
+	var is_relevant := rival_rank <= 5 or absi(rival_rank - my_rank) <= 2
+	if is_relevant:
 		if not added_name.is_empty() and not dropped_name.is_empty():
 			show_message("%s shipped version %d.0 — dropped %s and added %s!" % [d.name, d.released_ver, dropped_name, added_name])
 		elif not added_name.is_empty():
 			show_message("%s released version %d.0 featuring %s!" % [d.name, d.released_ver, added_name])
 		elif not dropped_name.is_empty():
 			show_message("%s released version %d.0 and trimmed %s from its ISO." % [d.name, d.released_ver, dropped_name])
+		elif d.released_ver % 5 == 0:
+			show_message("%s shipped milestone version %d.0!" % [d.name, d.released_ver])
 
 func _get_my_rank() -> int:
 	if my_distro == null:

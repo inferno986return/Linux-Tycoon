@@ -3321,8 +3321,12 @@ func _on_release_version_confirmed() -> void:
 	con_new_release.visible = true
 
 func _on_new_release_ok_clicked() -> void:
-	if GameManager.my_distro.released_ver == 0 or GameManager.my_distro.get_distro_age_in_days() >= 30:
+	var had_prev := GameManager.my_distro.released_ver > 0
+	var prev_bugs := GameManager.my_distro.released_bugs
+	if not had_prev or GameManager.my_distro.get_distro_age_in_days() >= 30:
 		GameManager.my_distro.hype += 5
+		if had_prev and GameManager.my_distro.get_distro_bugs() < prev_bugs:
+			GameManager.my_distro.hype += 3
 
 	GameManager.my_distro.release_new_version()
 	GameManager.triggered_milestones.erase("stale_release_warn")
