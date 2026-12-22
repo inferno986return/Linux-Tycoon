@@ -184,20 +184,14 @@ func load_in_workers_paid_from_list(the_list: String) -> void:
 		return
 	var parts := the_list.split(";")
 	for i in range(min(parts.size(), workers_paid_assigned.size())):
-		var val := parts[i].to_int()
-		workers_paid_assigned[i] = val
-		if val > 0:
-			GameManager.is_first_worker_paid = false
+		workers_paid_assigned[i] = parts[i].to_int()
 
 func load_in_workers_volunteers_from_list(the_list: String) -> void:
 	if the_list.is_empty():
 		return
 	var parts := the_list.split(";")
 	for i in range(min(parts.size(), workers_volunteers_assigned.size())):
-		var val := parts[i].to_int()
-		workers_volunteers_assigned[i] = val
-		if val > 0:
-			GameManager.is_first_worker_volunteer = false
+		workers_volunteers_assigned[i] = parts[i].to_int()
 
 func to_dict() -> Dictionary:
 	var pkg_names: Array[String] = []
@@ -244,18 +238,12 @@ static func from_dict(data: Dictionary, is_save_file: bool) -> DistroData:
 		var paid_arr = data.get("workers_paid_assigned", [])
 		if paid_arr is Array:
 			for i in range(mini(paid_arr.size(), d.workers_paid_assigned.size())):
-				var val := int(paid_arr[i])
-				d.workers_paid_assigned[i] = val
-				if val > 0:
-					GameManager.is_first_worker_paid = false
+				d.workers_paid_assigned[i] = int(paid_arr[i])
 
 		var vol_arr = data.get("workers_volunteers_assigned", [])
 		if vol_arr is Array:
 			for i in range(mini(vol_arr.size(), d.workers_volunteers_assigned.size())):
-				var val := int(vol_arr[i])
-				d.workers_volunteers_assigned[i] = val
-				if val > 0:
-					GameManager.is_first_worker_volunteer = false
+				d.workers_volunteers_assigned[i] = int(vol_arr[i])
 	else:
 		d.released_date = GameManager.the_date
 		d.released_ver = d.version - 1

@@ -17,4 +17,58 @@
 		{ "name": "Lynx", "bugs": 0, "description": "Text-only web browser that runs entirely inside your terminal.", "is_open_source": true, "nerd_cred": 20, "popularity": 1, "size_in_mb": 1, "type_of_software": 1, "version": 2 },
 
 		{ "name": "LibreOffice", "bugs": 4, "description": "Full-featured, community-driven open-source office suite.", "is_open_source": true, "nerd_cred": 6, "popularity": 18, "size_in_mb": 85, "type_of_software": 2, "version": 24 },
-		{ "name": "LaTeX", "bugs": 1, "description": "Powerful document preparation system for academics
+		{ "name": "LaTeX", "bugs": 1, "description": "Powerful document preparation system for academics and perfectionists.", "is_open_source": true, "nerd_cred": 18, "popularity": 4, "size_in_mb": 15, "type_of_software": 2, "version": 3 },
+		{ "name": "AbiWord", "bugs": 2, "description": "Lightweight, no-frills word processor.", "is_open_source": true, "nerd_cred": 5, "popularity": 6, "size_in_mb": 12, "type_of_software": 2, "version": 3 },
+
+		{ "name": "SuperTuxKart", "bugs": 1, "description": "Open-source 3D kart racing featuring your favorite FOSS mascots.", "is_open_source": true, "nerd_cred": 6, "popularity": 10, "size_in_mb": 45, "type_of_software": 4, "version": 1 },
+		{ "name": "Steam", "bugs": 2, "description": "PC gaming powerhouse with Proton compatibility for Windows titles.", "is_open_source": false, "nerd_cred": 4, "popularity": 20, "size_in_mb": 120, "type_of_software": 4, "version": 2 },
+		{ "name": "Frozen Bubble", "bugs": 0, "description": "Addictive arcade puzzle game. Pop those bubbles.", "is_open_source": true, "nerd_cred": 3, "popularity": 12, "size_in_mb": 18, "type_of_software": 4, "version": 2 },
+		{ "name": "OpenTTD", "bugs": 1, "description": "Build a sprawling transport empire with trains, planes, and ships.", "is_open_source": true, "nerd_cred": 12, "popularity": 14, "size_in_mb": 25, "type_of_software": 4, "version": 14 },
+		{ "name": "0 A.D.", "bugs": 3, "description": "Historical real-time strategy game of ancient warfare.", "is_open_source": true, "nerd_cred": 8, "popularity": 9, "size_in_mb": 95, "type_of_software": 4, "version": 1 },
+
+		{ "name": "GIMP", "bugs": 2, "description": "Robust, powerful open-source image manipulation program.", "is_open_source": true, "nerd_cred": 8, "popularity": 15, "size_in_mb": 65, "type_of_software": 5, "version": 3 },
+		{ "name": "Inkscape", "bugs": 2, "description": "Professional vector graphics editor using native SVG.", "is_open_source": true, "nerd_cred": 9, "popularity": 12, "size_in_mb": 55, "type_of_software": 5, "version": 1 },
+		{ "name": "Krita", "bugs": 2, "description": "Digital painting and illustration studio built for artists.", "is_open_source": true, "nerd_cred": 7, "popularity": 14, "size_in_mb": 90, "type_of_software": 5, "version": 5 },
+		{ "name": "Shotwell", "bugs": 1, "description": "Simple, clean photo manager for organizing your image library.", "is_open_source": true, "nerd_cred": 2, "popularity": 8, "size_in_mb": 10, "type_of_software": 5, "version": 1 },
+
+		{ "name": "Neovim", "bugs": 1, "description": "Hyperextensible, Vim-based text editor for keyboard warriors.", "is_open_source": true, "nerd_cred": 20, "popularity": 10, "size_in_mb": 8, "type_of_software": 6, "version": 1 },
+		{ "name": "GCC", "bugs": 0, "description": "The GNU Compiler Collection. The bedrock of Linux development.", "is_open_source": true, "nerd_cred": 16, "popularity": 12, "size_in_mb": 40, "type_of_software": 6, "version": 14 },
+		{ "name": "Python", "bugs": 0, "description": "Readable, versatile scripting and general-purpose programming language.", "is_open_source": true, "nerd_cred": 10, "popularity": 19, "size_in_mb": 25, "type_of_software": 6, "version": 3 },
+		{ "name": "VS Code", "bugs": 3, "description": "Popular Electron-based code editor with thousands of extensions.", "is_open_source": false, "nerd_cred": 4, "popularity": 18, "size_in_mb": 140, "type_of_software": 6, "version": 1 },
+		{ "name": "Go", "bugs": 0, "description": "Fast, statically typed systems language that compiles to single binaries.", "is_open_source": true, "nerd_cred": 15, "popularity": 13, "size_in_mb": 35, "type_of_software": 6, "version": 1 },
+
+		{ "name": "Thunderbird", "bugs": 2, "description": "Reliable, full-featured open-source email and calendar client.", "is_open_source": true, "nerd_cred": 7, "popularity": 14, "size_in_mb": 50, "type_of_software": 7, "version": 128 },
+		{ "name": "Signal", "bugs": 1, "description": "End-to-end encrypted messaging client for private communication.", "is_open_source": true, "nerd_cred": 9, "popularity": 13, "size_in_mb": 60, "type_of_software": 7, "version": 7 },
+		{ "name": "Mutt", "bugs": 0, "description": "Text-based terminal email client. All mail clients suck; this one just sucks less.", "is_open_source": true, "nerd_cred": 20, "popularity": 2, "size_in_mb": 2, "type_of_software": 7, "version": 2 },
+		{ "name": "HexChat", "bugs": 1, "description": "Classic graphical IRC client for real-time community chat.", "is_open_source": true, "nerd_cred": 12, "popularity": 4, "size_in_mb": 6, "type_of_software": 7, "version": 2 },
+
+		{ "name": "htop", "bugs": 0, "description": "Interactive terminal process viewer and system monitor.", "is_open_source": true, "nerd_cred": 12, "popularity": 12, "size_in_mb": 1, "type_of_software": 8, "version": 3 },
+		{ "name": "GParted", "bugs": 0, "description": "Graphical disk partition editor. Essential for every live USB.", "is_open_source": true, "nerd_cred": 8, "popularity": 10, "size_in_mb": 5, "type_of_software": 8, "version": 1 },
+
+		{ "name": "VLC", "bugs": 1, "description": "Plays literally every video and audio format ever invented.", "is_open_source": true, "nerd_cred": 6, "popularity": 20, "size_in_mb": 35, "type_of_software": 9, "version": 3 },
+		{ "name": "OBS Studio", "bugs": 2, "description": "Industry-standard open-source video recording and live streaming software.", "is_open_source": true, "nerd_cred": 8, "popularity": 16, "size_in_mb": 75, "type_of_software": 9, "version": 30 },
+		{ "name": "Audacity", "bugs": 1, "description": "Multi-track audio editor and recorder.", "is_open_source": true, "nerd_cred": 5, "popularity": 13, "size_in_mb": 30, "type_of_software": 9, "version": 3 }
+	],
+	"distros": [
+		{ "name": "Ubuntu", "hype": 0, "users": 100000, "version": 26, "packages": ["GNOME", "Firefox", "LibreOffice", "Thunderbird", "Shotwell", "VLC", "Python", "htop"] },
+		{ "name": "Linux Mint", "hype": 0, "users": 75000, "version": 22, "packages": ["Xfce", "Firefox", "LibreOffice", "Thunderbird", "GIMP", "VLC", "GParted"] },
+		{ "name": "Debian", "hype": 0, "users": 65000, "version": 13, "packages": ["GNOME", "Firefox", "LibreOffice", "GCC", "Python", "VLC", "htop"] },
+		{ "name": "Fedora", "hype": 0, "users": 55000, "version": 43, "packages": ["GNOME", "Firefox", "LibreOffice", "GCC", "Python", "Go", "htop"] },
+		{ "name": "Arch Linux", "hype": 0, "users": 45000, "version": 1, "packages": ["i3wm", "Firefox", "Neovim", "GCC", "Python", "htop"] },
+		{ "name": "LCOS", "hype": 0, "users": 40000, "version": 2, "packages": ["Xfce", "Brave", "AbiWord", "Steam", "OpenTTD", "GIMP", "HexChat", "htop"] },
+		{ "name": "Pop!_OS", "hype": 0, "users": 35000, "version": 24, "packages": ["GNOME", "Firefox", "LibreOffice", "Steam", "VS Code", "Python", "VLC"] },
+		{ "name": "Manjaro", "hype": 0, "users": 30000, "version": 24, "packages": ["KDE Plasma", "Firefox", "LibreOffice", "Steam", "GIMP", "VLC"] },
+		{ "name": "openSUSE", "hype": 0, "users": 25000, "version": 16, "packages": ["KDE Plasma", "Firefox", "LibreOffice", "Thunderbird", "GIMP", "GCC", "VLC"] },
+		{ "name": "Rocky Linux", "hype": 0, "users": 20000, "version": 10, "packages": ["GNOME", "Firefox", "GCC", "Python", "Go", "htop"] },
+		{ "name": "Zorin OS", "hype": 0, "users": 18000, "version": 18, "packages": ["GNOME", "Brave", "LibreOffice", "GIMP", "VLC", "SuperTuxKart"] },
+		{ "name": "EndeavourOS", "hype": 0, "users": 15000, "version": 25, "packages": ["KDE Plasma", "Firefox", "Neovim", "GCC", "htop", "GParted"] },
+		{ "name": "NixOS", "hype": 0, "users": 12000, "version": 26, "packages": ["i3wm", "Firefox", "Neovim", "Go", "Python", "htop"] },
+		{ "name": "Kali Linux", "hype": 0, "users": 10000, "version": 26, "packages": ["Xfce", "Firefox", "Python", "GCC", "htop"] },
+		{ "name": "elementary OS", "hype": 0, "users": 8500, "version": 8, "packages": ["GNOME", "Firefox", "Shotwell", "VLC", "Audacity"] },
+		{ "name": "Gentoo", "hype": 0, "users": 5000, "version": 1, "packages": ["i3wm", "Lynx", "LaTeX", "Neovim", "GCC", "Mutt", "htop"] },
+		{ "name": "Slackware", "hype": 0, "users": 4500, "version": 15, "packages": ["Xfce", "Firefox", "GCC", "Mutt", "HexChat", "htop"] },
+		{ "name": "Alpine Linux", "hype": 0, "users": 4000, "version": 3, "packages": ["i3wm", "Lynx", "Neovim", "Go", "htop"] },
+		{ "name": "Void Linux", "hype": 0, "users": 2500, "version": 1, "packages": ["Xfce", "Firefox", "Neovim", "GCC", "Mutt", "htop"] },
+		{ "name": "Puppy Linux", "hype": 0, "users": 1500, "version": 10, "packages": ["Xfce", "AbiWord", "Frozen Bubble", "GParted", "VLC"] }
+	]
+}

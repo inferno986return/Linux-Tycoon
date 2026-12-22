@@ -1,4 +1,7 @@
 # TODO.md
+https://fonts.google.com/icons?icon.query=user&icon.size=18&icon.color=%23e3e3e3&selected=Material+Symbols+Outlined:person:FILL@0;wght@400;GRAD@0;opsz@20
+
+https://www.omgubuntu.co.uk/2012/04/online-gameplay-coming-to-linux-tycoon https://archive.ph/Ki8aE
 
 ## Short-term
 

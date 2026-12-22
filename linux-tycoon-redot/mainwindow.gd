@@ -22,7 +22,8 @@ var btn_skip_prev: Button
 var btn_skip_next: Button
 var btn_mute: Button
 var lbl_mp3: Label
-var chk_mute: CheckBox 
+var chk_mute: CheckBox
+var chk_fullscreen: CheckBox
 
 var btn_mp3_player: Button 
 var con_mp3_player: DraggableWindow 
@@ -48,7 +49,7 @@ var is_shuffled: bool = true
 var tex_save_as: Texture2D
 var btn_save_as_top: Button
 var con_confirm_save: DraggableWindow
-var current_save_path: String = "user://SaveGame.json"
+var current_save_path: String = ""
 var confirm_save_lbl: Label
 
 # Sub-containers
@@ -150,6 +151,32 @@ var adventure_terminal: RichTextLabel
 var con_adventure_license: DraggableWindow
 var con_confirm_leave_adventure: DraggableWindow
 
+const HOTKEYS_CFG_PATH := "user://hotkeys.cfg"
+const SPEED_WAIT_TIMES := {
+	1: 1.0,
+	2: 0.45,
+	3: 0.15
+}
+const HOTKEY_ACTIONS := [
+	["pause_toggle", "Pause / Play", KEY_SPACE],
+	["speed_0", "Speed 0 (Pause)", KEY_0],
+	["speed_1", "Speed 1 (Normal)", KEY_1],
+	["speed_2", "Speed 2 (Fast)", KEY_2],
+	["speed_3", "Speed 3 (Extreme)", KEY_3],
+	["packages", "Edit Packages", KEY_P],
+	["workers", "Assign Workers", KEY_A],
+	["save", "Save Game", KEY_S],
+	["quicksave", "Quicksave", KEY_F5],
+	["mp3_player", "MP3 Player", KEY_M]
+]
+
+var game_speed: int = 1
+var hotkeys: Dictionary = {}
+var con_hotkeys: DraggableWindow
+var hotkeys_vbox: VBoxContainer
+var hotkeys_lbl_hint: Label
+var rebinding_action: String = ""
+
 func _ready() -> void:
 	if ResourceLoader.exists("res://Tux32x32.png"):
 		tex_tux = load("res://Tux32x32.png")
@@ -228,6 +255,7 @@ func _ready() -> void:
 	
 	playlist.shuffle()
 
+	_load_hotkeys()
 	_apply_xojo_theme()
 	_build_base_layout()
 	_build_con_main_menu()
@@ -241,6 +269,7 @@ func _ready() -> void:
 	_build_con_sacrifice_worker()
 	_build_con_new_release()
 	_build_con_settings()
+	_build_con_hotkeys()
 	_build_con_confirm_release() 
 	_build_con_confirm_quit()
 	_build_con_confirm_desktop()
@@ -253,6 +282,7 @@ func _ready() -> void:
 	_build_con_adventure()
 	_build_con_adventure_license()
 	_build_con_confirm_leave_adventure()
+	_refresh_hotkey_tooltips()
 
 	GameManager.stats_updated.connect(_on_stats_updated)
 	GameManager.message_added.connect(_on_message_added)
@@ -276,7 +306,7 @@ func _add_track(path: String, title: String) -> void:
 		# NEW: Added "enabled" state
 		playlist.append({"stream": stream, "title": title, "enabled": true})
 
-func _play_track(idx: int) -> void:
+func _play_track(idx: int, step: int = 1) -> void:
 	if playlist.is_empty():
 		return
 
@@ -298,11 +328,12 @@ func _play_track(idx: int) -> void:
 			_refresh_mp3_list()
 		return
 
-	# Loop forward until we find an enabled track
+	# Step forward or backward until we find an enabled track
+	var dir := -1 if step < 0 else 1
 	var attempts := 0
 	current_track_idx = posmod(idx, playlist.size())
 	while not playlist[current_track_idx]["enabled"] and attempts < playlist.size():
-		current_track_idx = posmod(current_track_idx + 1, playlist.size())
+		current_track_idx = posmod(current_track_idx + dir, playlist.size())
 		attempts += 1
 
 	var track = playlist[current_track_idx]
@@ -361,15 +392,311 @@ func _sync_mp3_ui() -> void:
 		
 		btn_mp3_shuf.modulate = Color.WHITE if is_shuffled else Color(0.5, 0.5, 0.5, 1.0)
 
+func _has_blocking_modal_open() -> bool:
+	for modal in [con_package_selection, con_worker_assignment, con_sacrifice_worker, con_new_release, con_confirm_release, con_confirm_save, con_confirm_quit, con_adventure]:
+		if modal != null and modal.visible:
+			return true
+	return false
+
+func _load_hotkeys() -> void:
+	hotkeys.clear()
+	for entry in HOTKEY_ACTIONS:
+		hotkeys[entry[0]] = entry[2]
+	var cfg := ConfigFile.new()
+	if cfg.load(HOTKEYS_CFG_PATH) == OK:
+		for entry in HOTKEY_ACTIONS:
+			var action_id: String = entry[0]
+			var saved_code: int = int(cfg.get_value("hotkeys", action_id, entry[2]))
+			if saved_code != KEY_NONE:
+				hotkeys[action_id] = saved_code
+
+func _save_hotkeys() -> void:
+	var cfg := ConfigFile.new()
+	for entry in HOTKEY_ACTIONS:
+		var action_id: String = entry[0]
+		cfg.set_value("hotkeys", action_id, int(hotkeys.get(action_id, entry[2])))
+	cfg.save(HOTKEYS_CFG_PATH)
+
+func _get_hotkey_label(action_id: String) -> String:
+	var code: int = int(hotkeys.get(action_id, KEY_NONE))
+	if code == KEY_NONE:
+		return "Unbound"
+	var text := OS.get_keycode_string(code)
+	return text if not text.is_empty() else str(code)
+
+func _refresh_hotkey_tooltips() -> void:
+	if btn_mp3_player != null:
+		_set_desktop_tooltip(btn_mp3_player, "MP3 Player (%s)" % _get_hotkey_label("mp3_player"))
+	if btn_pause != null:
+		var pause_verb := "Resume Game" if GameManager.is_paused else "Pause Game"
+		_set_desktop_tooltip(btn_pause, "%s (%s)" % [pause_verb, _get_hotkey_label("pause_toggle")])
+	if stats_btn_packages != null:
+		_set_desktop_tooltip(stats_btn_packages, "Edit Packages (%s)" % _get_hotkey_label("packages"))
+	if stats_btn_workers != null:
+		_set_desktop_tooltip(stats_btn_workers, "Assign Workers (%s)" % _get_hotkey_label("workers"))
+	if stats_btn_save != null:
+		_set_desktop_tooltip(stats_btn_save, "Save (%s) / Quicksave (%s)" % [_get_hotkey_label("save"), _get_hotkey_label("quicksave")])
+
+func _is_text_input_focused() -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit:
+		return true
+	if (file_dlg_save != null and file_dlg_save.visible) or (file_dlg_load != null and file_dlg_load.visible) or (file_dlg_scenario != null and file_dlg_scenario.visible):
+		return true
+	return false
+
+func _open_settings_window() -> void:
+	if chk_fullscreen != null:
+		var mode := DisplayServer.window_get_mode()
+		chk_fullscreen.set_pressed_no_signal(mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	center_container(con_settings)
+	con_settings.visible = true
+	con_settings.move_to_front()
+
+func _reset_pause_button_ui() -> void:
+	GameManager.is_paused = false
+	game_speed = 1
+	if day_timer != null:
+		day_timer.wait_time = SPEED_WAIT_TIMES[1]
+	if btn_pause != null:
+		btn_pause.icon = tex_pause
+	_refresh_hotkey_tooltips()
+
+func _update_speed_indicator() -> void:
+	if lbl_paused == null:
+		return
+	var not_started := GameManager.my_distro == null or GameManager.my_distro.released_ver <= 0
+	if not_started or (con_main_menu != null and (con_main_menu.visible or con_intro.visible)):
+		lbl_paused.visible = false
+		return
+	if GameManager.is_paused or _has_blocking_modal_open() or (day_timer != null and day_timer.is_stopped()):
+		lbl_paused.text = "Paused"
+		lbl_paused.visible = true
+	elif game_speed == 2:
+		lbl_paused.text = "2x Speed"
+		lbl_paused.visible = true
+	elif game_speed == 3:
+		lbl_paused.text = "3x Speed"
+		lbl_paused.visible = true
+	else:
+		lbl_paused.visible = false
+
+func _set_game_speed(spd: int) -> void:
+	if con_main_menu.visible or con_intro.visible or _has_blocking_modal_open():
+		return
+	if GameManager.my_distro == null or GameManager.my_distro.released_ver <= 0:
+		return
+	if spd <= 0:
+		GameManager.is_paused = true
+		if btn_pause != null:
+			btn_pause.icon = tex_play
+		_refresh_hotkey_tooltips()
+		_update_speed_indicator()
+	else:
+		game_speed = clampi(spd, 1, 3)
+		day_timer.wait_time = SPEED_WAIT_TIMES[game_speed]
+		if GameManager.is_paused:
+			GameManager.is_paused = false
+		if day_timer.is_stopped():
+			day_timer.start()
+		if btn_pause != null:
+			btn_pause.icon = tex_pause
+		_refresh_hotkey_tooltips()
+		_update_speed_indicator()
+
+func _toggle_mp3_player() -> void:
+	if con_mp3_player.visible:
+		con_mp3_player.visible = false
+	else:
+		center_container(con_mp3_player)
+		con_mp3_player.visible = true
+		con_mp3_player.move_to_front()
+
+func _open_package_selection() -> void:
+	pause_game()
+	_hide_all_containers()
+	_set_distro_stats_compact(true)
+	con_distro_stats.visible = true
+	_refresh_distro_stats()
+	_position_beside_dev_window(con_package_selection)
+	_refresh_package_selection()
+	con_package_selection.visible = true
+
+func _open_worker_assignment() -> void:
+	pause_game()
+	_hide_all_containers()
+	_set_distro_stats_compact(true)
+	con_distro_stats.visible = true
+	_refresh_distro_stats()
+	work_selected_idx = 0
+	_position_beside_dev_window(con_worker_assignment)
+	_refresh_worker_assignment()
+	con_worker_assignment.visible = true
+
+func _get_default_save_filename() -> String:
+	if GameManager.my_distro != null and not GameManager.my_distro.name.strip_edges().is_empty():
+		return GameManager.my_distro.name.strip_edges().validate_filename() + ".json"
+	return "SaveGame.json"
+
+func _trigger_save() -> void:
+	pause_game()
+	if current_save_path.is_empty() or not FileAccess.file_exists(current_save_path):
+		file_dlg_save.current_file = _get_default_save_filename()
+		file_dlg_save.popup_centered()
+	else:
+		confirm_save_lbl.text = "Overwrite existing save file\n\"%s\"?" % current_save_path.get_file()
+		center_container(con_confirm_save)
+		con_confirm_save.visible = true
+		con_confirm_save.move_to_front()
+
+func _trigger_quicksave() -> void:
+	if current_save_path.is_empty() or not FileAccess.file_exists(current_save_path):
+		pause_game()
+		file_dlg_save.current_file = _get_default_save_filename()
+		file_dlg_save.popup_centered()
+		return
+	var f := FileAccess.open(current_save_path, FileAccess.WRITE)
+	if f:
+		var out := GameManager.generate_save_xml() if current_save_path.ends_with(".lts") else GameManager.generate_save_json()
+		f.store_string(out)
+		f.close()
+		GameManager.show_message("Quicksaved: %s" % current_save_path.get_file())
+
+func _is_hud_action_available() -> bool:
+	return con_distro_stats != null and con_distro_stats.visible and not con_main_menu.visible and not con_intro.visible and not _has_blocking_modal_open()
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.is_echo():
+		return
+
+	# Key capture mode inside the Hotkeys rebinding window
+	if not rebinding_action.is_empty():
+		var code: int = event.keycode
+		if code == KEY_ESCAPE:
+			rebinding_action = ""
+			if hotkeys_lbl_hint != null:
+				hotkeys_lbl_hint.text = "Rebinding cancelled. Click a key to rebind."
+			_refresh_hotkeys_list()
+			get_viewport().set_input_as_handled()
+			return
+		if code in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
+			return
+		var prev_code: int = int(hotkeys.get(rebinding_action, KEY_NONE))
+		var swapped_name := ""
+		for entry in HOTKEY_ACTIONS:
+			var other_id: String = entry[0]
+			if other_id != rebinding_action and int(hotkeys.get(other_id, KEY_NONE)) == code:
+				hotkeys[other_id] = prev_code
+				swapped_name = entry[1]
+				break
+		hotkeys[rebinding_action] = code
+		var bound_name := rebinding_action
+		for entry in HOTKEY_ACTIONS:
+			if entry[0] == rebinding_action:
+				bound_name = entry[1]
+				break
+		rebinding_action = ""
+		_save_hotkeys()
+		_refresh_hotkey_tooltips()
+		_refresh_hotkeys_list()
+		if hotkeys_lbl_hint != null:
+			if not swapped_name.is_empty():
+				hotkeys_lbl_hint.text = "Bound \"%s\" to %s (swapped with \"%s\")." % [bound_name, OS.get_keycode_string(code), swapped_name]
+			else:
+				hotkeys_lbl_hint.text = "Bound \"%s\" to %s." % [bound_name, OS.get_keycode_string(code)]
+		get_viewport().set_input_as_handled()
+		return
+
+	if _is_text_input_focused():
+		return
+	if con_hotkeys != null and con_hotkeys.visible:
+		if event.keycode == KEY_ESCAPE:
+			con_hotkeys.visible = false
+			_open_settings_window()
+			get_viewport().set_input_as_handled()
+		return
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+
+	var key: int = event.keycode
+	if key == int(hotkeys.get("mp3_player", KEY_M)):
+		_toggle_mp3_player()
+		get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("pause_toggle", KEY_SPACE)):
+		if _is_hud_action_available() and btn_pause != null and not btn_pause.disabled:
+			_on_btn_pause_pressed()
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("speed_0", KEY_0)):
+		if _is_hud_action_available() and btn_pause != null and not btn_pause.disabled:
+			_set_game_speed(0)
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("speed_1", KEY_1)):
+		if _is_hud_action_available() and btn_pause != null and not btn_pause.disabled:
+			_set_game_speed(1)
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("speed_2", KEY_2)):
+		if _is_hud_action_available() and btn_pause != null and not btn_pause.disabled:
+			_set_game_speed(2)
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("speed_3", KEY_3)):
+		if _is_hud_action_available() and btn_pause != null and not btn_pause.disabled:
+			_set_game_speed(3)
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("packages", KEY_P)):
+		if _is_hud_action_available() and stats_btn_packages != null and not stats_btn_packages.disabled:
+			_open_package_selection()
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("workers", KEY_A)):
+		if _is_hud_action_available() and stats_btn_workers != null and not stats_btn_workers.disabled:
+			_open_worker_assignment()
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("save", KEY_S)):
+		if _is_hud_action_available() and stats_btn_save != null and not stats_btn_save.disabled:
+			_trigger_save()
+			get_viewport().set_input_as_handled()
+	elif key == int(hotkeys.get("quicksave", KEY_F5)):
+		if _is_hud_action_available() and stats_btn_save != null and not stats_btn_save.disabled:
+			_trigger_quicksave()
+			get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.is_echo():
 		if event.keycode == KEY_ESCAPE:
-			# If a quit dialog is already open, Esc acts as Cancel
-			if con_confirm_desktop.visible:
+			if con_hotkeys != null and con_hotkeys.visible:
+				rebinding_action = ""
+				con_hotkeys.visible = false
+				_open_settings_window()
+			elif con_confirm_leave_adventure.visible:
+				con_confirm_leave_adventure.visible = false
+			elif con_adventure_license.visible:
+				con_adventure_license.visible = false
+			elif con_adventure.visible:
+				center_container(con_confirm_leave_adventure)
+				con_confirm_leave_adventure.visible = true
+				con_confirm_leave_adventure.move_to_front()
+			elif con_confirm_desktop.visible:
 				con_confirm_desktop.visible = false
 			elif con_confirm_quit.visible:
 				con_confirm_quit.visible = false
 				unpause_game()
+			elif con_confirm_release.visible:
+				con_confirm_release.visible = false
+				unpause_game()
+			elif con_confirm_save.visible:
+				con_confirm_save.visible = false
+				unpause_game()
+			elif con_license.visible:
+				con_license.visible = false
+				con_credits.visible = true
+			elif con_music.visible:
+				con_music.visible = false
+				con_credits.visible = true
+			elif con_credits.visible:
+				con_credits.visible = false
+			elif con_settings.visible:
+				con_settings.visible = false
+			elif con_mp3_player.visible:
+				con_mp3_player.visible = false
 			else:
 				_trigger_quit_dialog()
 			get_viewport().set_input_as_handled()
@@ -536,11 +863,7 @@ func _build_base_layout() -> void:
 	btn_mp3_player.add_theme_stylebox_override("hover", sb_icon_hover)
 	btn_mp3_player.add_theme_stylebox_override("pressed", sb_icon_pressed)
 	btn_mp3_player.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	btn_mp3_player.pressed.connect(func():
-		center_container(con_mp3_player)
-		con_mp3_player.visible = true
-		con_mp3_player.move_to_front()
-	)
+	btn_mp3_player.pressed.connect(_toggle_mp3_player)
 	top_bar.add_child(btn_mp3_player)
 
 	# Previous Button
@@ -557,7 +880,7 @@ func _build_base_layout() -> void:
 	btn_skip_prev.add_theme_stylebox_override("hover", sb_icon_hover)
 	btn_skip_prev.add_theme_stylebox_override("pressed", sb_icon_pressed)
 	btn_skip_prev.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	btn_skip_prev.pressed.connect(func(): _play_track(current_track_idx - 1))
+	btn_skip_prev.pressed.connect(func(): _play_track(current_track_idx - 1, -1))
 	top_bar.add_child(btn_skip_prev)
 
 	mp3_bg = ColorRect.new()
@@ -665,6 +988,10 @@ func _build_base_layout() -> void:
 	btn_save_as_top.visible = false
 	btn_save_as_top.pressed.connect(func():
 		pause_game()
+		if current_save_path.is_empty():
+			file_dlg_save.current_file = _get_default_save_filename()
+		else:
+			file_dlg_save.current_file = current_save_path.get_file()
 		file_dlg_save.popup_centered()
 	)
 	top_bar.add_child(btn_save_as_top)
@@ -700,11 +1027,7 @@ func _build_base_layout() -> void:
 	btn_settings_top.add_theme_stylebox_override("pressed", sb_icon_pressed)
 	btn_settings_top.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	btn_settings_top.visible = true
-	btn_settings_top.pressed.connect(func():
-		center_container(con_settings)
-		con_settings.visible = true
-		con_settings.move_to_front()
-	)
+	btn_settings_top.pressed.connect(_open_settings_window)
 	top_bar.add_child(btn_settings_top)
 
 	btn_close_top = Button.new()
@@ -774,8 +1097,9 @@ func _build_con_main_menu() -> void:
 	icon.position = Vector2(30, 30)
 	icon.size = Vector2(32, 32)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	con_main_menu.add_child(icon)
 	icon.mouse_filter = Control.MOUSE_FILTER_STOP
+	icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	con_main_menu.add_child(icon)
 	icon.gui_input.connect(_on_tux_gui_input)
 
 	_add_label(con_main_menu, "Linux Tycoon Classic (Redot)", Vector2(75, 30), Vector2(340, 32), 22)
@@ -831,6 +1155,8 @@ func _build_con_main_menu() -> void:
 	var btn_new := Button.new()
 	btn_new.text = "New Game"
 	btn_new.pressed.connect(func():
+		current_save_path = ""
+		_reset_pause_button_ui()
 		GameManager.reset_new_game_state()
 		con_main_menu.visible = false
 		_start_intro()
@@ -859,11 +1185,7 @@ func _build_con_main_menu() -> void:
 	
 	var btn_settings := Button.new()
 	btn_settings.text = "Settings"
-	btn_settings.pressed.connect(func():
-		center_container(con_settings)
-		con_settings.visible = true
-		con_settings.move_to_front() # <--- ADDED
-	)
+	btn_settings.pressed.connect(_open_settings_window)
 	vbox.add_child(btn_settings)
 
 	var btn_credits := Button.new()
@@ -977,29 +1299,10 @@ func _build_con_distro_stats() -> void:
 
 	# Centered vertically between Paid Workers (y=227) and the inner bottom border (y=452)
 	stats_btn_packages = _add_button(con_distro_stats, "Edit Packages", Vector2(20, 260), Vector2(145, 32))
-	stats_btn_packages.pressed.connect(func():
-		pause_game()
-		_hide_all_containers()
-		_set_distro_stats_compact(true)
-		con_distro_stats.visible = true
-		_refresh_distro_stats()
-		_position_beside_dev_window(con_package_selection)
-		_refresh_package_selection()
-		con_package_selection.visible = true
-	)
+	stats_btn_packages.pressed.connect(_open_package_selection)
 
 	stats_btn_workers = _add_button(con_distro_stats, "Assign Workers", Vector2(20, 302), Vector2(145, 32))
-	stats_btn_workers.pressed.connect(func():
-		pause_game()
-		_hide_all_containers()
-		_set_distro_stats_compact(true)
-		con_distro_stats.visible = true
-		_refresh_distro_stats()
-		work_selected_idx = 0
-		_position_beside_dev_window(con_worker_assignment)
-		_refresh_worker_assignment()
-		con_worker_assignment.visible = true
-	)
+	stats_btn_workers.pressed.connect(_open_worker_assignment)
 
 	stats_btn_release = _add_button(con_distro_stats, "Release Version", Vector2(20, 344), Vector2(145, 32))
 	stats_btn_release.pressed.connect(func(): 
@@ -1014,13 +1317,7 @@ func _build_con_distro_stats() -> void:
 
 	stats_btn_save = _add_button(con_distro_stats, "Save", Vector2(20, 386), Vector2(145, 32))
 	stats_btn_save.disabled = true
-	stats_btn_save.pressed.connect(func(): 
-		pause_game()
-		confirm_save_lbl.text = "Overwrite existing save file\n\"%s\"?" % current_save_path.get_file()
-		center_container(con_confirm_save)
-		con_confirm_save.visible = true
-		con_confirm_save.move_to_front()
-	)
+	stats_btn_save.pressed.connect(_trigger_save)
 
 func _refresh_distro_stats() -> void:
 	var d := GameManager.my_distro
@@ -1043,28 +1340,33 @@ func _build_con_overview() -> void:
 	con_overview.size = Vector2(650, 50) # Fits precisely between stats and right edge
 	can_main.add_child(con_overview)
 
-	var make_lbl = func(pos: Vector2, sz: Vector2, align: HorizontalAlignment) -> Label:
+	var hbox := HBoxContainer.new()
+	hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hbox.offset_left = 20
+	hbox.offset_right = -20
+	hbox.offset_top = 10
+	hbox.offset_bottom = -10
+	hbox.add_theme_constant_override("separation", 0)
+	con_overview.add_child(hbox)
+
+	var make_lbl = func(stretch_ratio: float, align: HorizontalAlignment) -> Label:
 		var l := Label.new()
-		l.position = pos
-		l.size = sz
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		l.size_flags_stretch_ratio = stretch_ratio
 		l.horizontal_alignment = align
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 12) 
-		con_overview.add_child(l)
+		l.add_theme_font_size_override("font_size", 12)
+		hbox.add_child(l)
 		return l
 
-	# Left-aligned with a 20px left margin (20 to 230)
-	overview_lbl_name = make_lbl.call(Vector2(20, 10), Vector2(210, 30), HORIZONTAL_ALIGNMENT_LEFT)
+	# Balanced columns that match 850px proportions and expand cleanly on 16:9 (1080p/4K)
+	overview_lbl_name = make_lbl.call(2.1, HORIZONTAL_ALIGNMENT_LEFT)
 	overview_lbl_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-	# Users (230 to 370)
-	overview_lbl_users = make_lbl.call(Vector2(230, 10), Vector2(140, 30), HORIZONTAL_ALIGNMENT_CENTER)
-
-	# Age (370 to 520)
-	overview_lbl_age = make_lbl.call(Vector2(370, 10), Vector2(150, 30), HORIZONTAL_ALIGNMENT_CENTER)
-
-	# Right-aligned with a matching 20px right margin (520 to 630)
-	overview_lbl_rank = make_lbl.call(Vector2(520, 10), Vector2(110, 30), HORIZONTAL_ALIGNMENT_RIGHT)
+	overview_lbl_users = make_lbl.call(1.4, HORIZONTAL_ALIGNMENT_CENTER)
+	overview_lbl_age = make_lbl.call(1.5, HORIZONTAL_ALIGNMENT_CENTER)
+	overview_lbl_rank = make_lbl.call(1.1, HORIZONTAL_ALIGNMENT_RIGHT)
 
 func _refresh_overview() -> void:
 	var d := GameManager.my_distro
@@ -1342,9 +1644,9 @@ func _refresh_package_selection() -> void:
 		chk.toggled.connect(func(pressed: bool):
 			if pressed:
 				d.add_package_to_distro(capture_idx)
-				_refresh_distro_stats()
 			else:
 				d.remove_package_from_distro(capture_idx)
+			_refresh_distro_stats()
 		)
 		row.add_child(chk)
 
@@ -1516,7 +1818,8 @@ func _build_con_worker_assignment() -> void:
 	var btn_sac := _add_button(con_worker_assignment, "Sacrifice Worker", Vector2(230, 330), Vector2(150, 30))
 	btn_sac.pressed.connect(func():
 		con_worker_assignment.visible = false
-		center_container(con_sacrifice_worker)
+		sac_lbl_results.text = ""
+		_position_beside_dev_window(con_sacrifice_worker)
 		_refresh_sacrifice_worker()
 		con_sacrifice_worker.visible = true
 	)
@@ -1671,7 +1974,7 @@ func _refresh_sacrifice_worker() -> void:
 
 func _build_con_new_release() -> void:
 	con_new_release = DraggableWindow.new()
-	con_new_release.size = Vector2(410, 190)
+	con_new_release.size = Vector2(410, 195)
 	can_main.add_child(con_new_release)
 
 	bryan_new_release = TextureRect.new()
@@ -1742,6 +2045,7 @@ func _build_con_settings() -> void:
 	chk_mute.toggled.connect(func(pressed: bool):
 		is_muted = pressed
 		btn_mute.icon = tex_mute if is_muted else tex_volume_up
+		_set_desktop_tooltip(btn_mute, "Unmute Music" if is_muted else "Mute Music")
 		_update_volume()
 	)
 	con_settings.add_child(chk_mute)
@@ -1774,7 +2078,7 @@ func _build_con_settings() -> void:
 	)
 	con_settings.add_child(opt_sys)
 
-	var chk_fullscreen := CheckBox.new()
+	chk_fullscreen = CheckBox.new()
 	chk_fullscreen.text = "Fullscreen"
 	chk_fullscreen.position = Vector2(120, 195) 
 	chk_fullscreen.size = Vector2(150, 24)
@@ -1808,13 +2112,123 @@ func _build_con_settings() -> void:
 	)
 	con_settings.add_child(chk_hide_mp3)
 
-	# --- NEW: Disabled Hotkeys Placeholder ---
 	var btn_hotkeys := _add_button(con_settings, "Hotkeys", Vector2(165, 275), Vector2(75, 30))
-	btn_hotkeys.disabled = true
-	# -----------------------------------------
+	btn_hotkeys.pressed.connect(func():
+		con_settings.visible = false
+		rebinding_action = ""
+		if hotkeys_lbl_hint != null:
+			hotkeys_lbl_hint.text = "Click a key to rebind. Press Esc to cancel."
+		_refresh_hotkeys_list()
+		center_container(con_hotkeys)
+		con_hotkeys.visible = true
+		con_hotkeys.move_to_front()
+	)
 
 	var btn_ok := _add_button(con_settings, "OK!", Vector2(250, 275), Vector2(75, 30))
 	btn_ok.pressed.connect(func(): con_settings.visible = false)
+
+func _build_con_hotkeys() -> void:
+	con_hotkeys = DraggableWindow.new()
+	con_hotkeys.size = Vector2(420, 440)
+	con_hotkeys.z_index = 95
+	can_main.add_child(con_hotkeys)
+
+	_add_label(con_hotkeys, "Hotkeys", Vector2(15, 12), Vector2(200, 22), 16)
+
+	hotkeys_lbl_hint = _add_label(con_hotkeys, "Click a key to rebind. Press Esc to cancel.", Vector2(15, 38), Vector2(390, 20), 11)
+	hotkeys_lbl_hint.add_theme_color_override("font_color", Color.WHITE)
+
+	var bg := ColorRect.new()
+	bg.color = Color.WHITE
+	bg.position = Vector2(15, 64)
+	bg.size = Vector2(390, 316)
+	con_hotkeys.add_child(bg)
+
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(15, 64)
+	scroll.size = Vector2(390, 316)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	con_hotkeys.add_child(scroll)
+
+	hotkeys_vbox = VBoxContainer.new()
+	hotkeys_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hotkeys_vbox.add_theme_constant_override("separation", 0)
+	scroll.add_child(hotkeys_vbox)
+
+	var btn_reset := _add_button(con_hotkeys, "Reset Defaults", Vector2(15, 390), Vector2(125, 30))
+	btn_reset.pressed.connect(func():
+		rebinding_action = ""
+		for entry in HOTKEY_ACTIONS:
+			hotkeys[entry[0]] = entry[2]
+		_save_hotkeys()
+		_refresh_hotkey_tooltips()
+		_refresh_hotkeys_list()
+		hotkeys_lbl_hint.text = "Hotkeys reset to defaults."
+	)
+
+	var btn_ok := _add_button(con_hotkeys, "OK!", Vector2(330, 390), Vector2(75, 30))
+	btn_ok.pressed.connect(func():
+		rebinding_action = ""
+		con_hotkeys.visible = false
+		_open_settings_window()
+	)
+
+	_refresh_hotkeys_list()
+
+func _refresh_hotkeys_list() -> void:
+	if hotkeys_vbox == null:
+		return
+	for child in hotkeys_vbox.get_children():
+		child.queue_free()
+
+	var sb_key := StyleBoxFlat.new()
+	sb_key.bg_color = Color8(89, 131, 192)
+	sb_key.border_color = Color8(60, 107, 173)
+	sb_key.set_border_width_all(1)
+	sb_key.content_margin_left = 6
+	sb_key.content_margin_right = 6
+	sb_key.content_margin_top = 2
+	sb_key.content_margin_bottom = 2
+
+	var sb_key_hover := sb_key.duplicate()
+	sb_key_hover.bg_color = Color8(47, 92, 159)
+
+	var sb_listening := sb_key.duplicate()
+	sb_listening.bg_color = Color8(190, 115, 25)
+	sb_listening.border_color = Color8(135, 75, 10)
+
+	for i in range(HOTKEY_ACTIONS.size()):
+		var entry: Array = HOTKEY_ACTIONS[i]
+		var action_id: String = entry[0]
+		var action_name: String = entry[1]
+		var is_listening := (rebinding_action == action_id)
+
+		var row := ColorRect.new()
+		row.custom_minimum_size = Vector2(376, 30)
+		row.color = Color8(205, 225, 255) if is_listening else (Color.WHITE if i % 2 == 0 else Color8(242, 242, 242))
+
+		var lbl_action := _add_label(row, action_name, Vector2(10, 0), Vector2(230, 30), 12)
+		lbl_action.add_theme_color_override("font_color", Color.BLACK)
+
+		var btn_bind := Button.new()
+		btn_bind.position = Vector2(252, 3)
+		btn_bind.size = Vector2(120, 24)
+		btn_bind.focus_mode = Control.FOCUS_NONE
+		btn_bind.text = "Press a key..." if is_listening else _get_hotkey_label(action_id)
+		btn_bind.add_theme_font_size_override("font_size", 11)
+		btn_bind.add_theme_stylebox_override("normal", sb_listening if is_listening else sb_key)
+		btn_bind.add_theme_stylebox_override("hover", sb_listening if is_listening else sb_key_hover)
+		btn_bind.add_theme_stylebox_override("pressed", sb_listening if is_listening else sb_key_hover)
+		btn_bind.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var cap_id := action_id
+		var cap_name := action_name
+		btn_bind.pressed.connect(func():
+			rebinding_action = cap_id
+			hotkeys_lbl_hint.text = "Press a new key for \"%s\" (Esc to cancel)..." % cap_name
+			_refresh_hotkeys_list()
+		)
+		row.add_child(btn_bind)
+		hotkeys_vbox.add_child(row)
 
 func _build_con_confirm_release() -> void:
 	con_confirm_release = DraggableWindow.new()
@@ -1842,17 +2256,17 @@ func _build_con_confirm_release() -> void:
 
 func _build_con_confirm_save() -> void:
 	con_confirm_save = DraggableWindow.new()
-	con_confirm_save.size = Vector2(340, 160)
-	con_confirm_save.z_index = 100 
+	con_confirm_save.size = Vector2(340, 180)
+	con_confirm_save.z_index = 100
 	can_main.add_child(con_confirm_save)
 
 	_add_label(con_confirm_save, "Overwrite Save", Vector2(15, 12), Vector2(310, 20), 13)
 
-	confirm_save_lbl = _add_label(con_confirm_save, "", Vector2(15, 35), Vector2(310, 70), 13, HORIZONTAL_ALIGNMENT_CENTER)
+	confirm_save_lbl = _add_label(con_confirm_save, "", Vector2(15, 35), Vector2(310, 95), 13, HORIZONTAL_ALIGNMENT_CENTER)
 	confirm_save_lbl.add_theme_color_override("font_color", Color.WHITE)
 	confirm_save_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	var btn_yes := _add_button(con_confirm_save, "Yes", Vector2(85, 115), Vector2(80, 30))
+	var btn_yes := _add_button(con_confirm_save, "Yes", Vector2(85, 130), Vector2(80, 30))
 	btn_yes.pressed.connect(func():
 		con_confirm_save.visible = false
 		var f := FileAccess.open(current_save_path, FileAccess.WRITE)
@@ -1864,7 +2278,7 @@ func _build_con_confirm_save() -> void:
 		unpause_game()
 	)
 
-	var btn_no := _add_button(con_confirm_save, "No", Vector2(175, 115), Vector2(80, 30))
+	var btn_no := _add_button(con_confirm_save, "No", Vector2(175, 130), Vector2(80, 30))
 	btn_no.pressed.connect(func():
 		con_confirm_save.visible = false
 		unpause_game()
@@ -1890,13 +2304,14 @@ func _build_con_confirm_quit() -> void:
 		con_confirm_quit.visible = false
 		_hide_all_containers()
 		GameManager.my_distro = null
-		
-		btn_save_as_top.visible = false 
-		lbl_date.visible = false 
-		btn_pause.visible = false 
-		lbl_paused.visible = false 
-		GameManager.is_paused = false 
-		
+		current_save_path = ""
+		_reset_pause_button_ui()
+
+		btn_save_as_top.visible = false
+		lbl_date.visible = false
+		btn_pause.visible = false
+		lbl_paused.visible = false
+
 		center_container(con_main_menu)
 		con_main_menu.visible = true
 		lbl_date.text = ""
@@ -2033,7 +2448,7 @@ func _build_con_credits() -> void:
 
 func _build_con_music() -> void:
 	con_music = DraggableWindow.new()
-	con_music.size = Vector2(400, 410) # Increased by 38px for Content ID notice
+	con_music.size = Vector2(400, 415) # 20px bottom clearance below OK button
 	can_main.add_child(con_music)
 
 	_add_label(con_music, "Music Credits", Vector2(15, 12), Vector2(200, 20), 16)
@@ -2150,8 +2565,8 @@ func _build_con_mp3_player() -> void:
 		_sync_mp3_ui()
 	)
 	
-	btn_prev.pressed.connect(func(): _play_track(current_track_idx - 1))
-	btn_next.pressed.connect(func(): _play_track(current_track_idx + 1))
+	btn_prev.pressed.connect(func(): _play_track(current_track_idx - 1, -1))
+	btn_next.pressed.connect(func(): _play_track(current_track_idx + 1, 1))
 	
 	btn_mp3_shuf.pressed.connect(func():
 		is_shuffled = not is_shuffled
@@ -2198,6 +2613,13 @@ func _build_con_mp3_player() -> void:
 	btn_disable_all.pressed.connect(func():
 		for t in playlist:
 			t["enabled"] = false
+		audio_player.stop()
+		is_mp3_playing = false
+		is_mp3_paused = false
+		audio_player.stream_paused = false
+		if lbl_mp3 != null:
+			lbl_mp3.text = "No Tracks Enabled"
+		_sync_mp3_ui()
 		_refresh_mp3_list()
 	)
 
@@ -2227,6 +2649,7 @@ func _refresh_mp3_list() -> void:
 		btn_play_direct.set_anchors_preset(Control.PRESET_FULL_RECT)
 		var cap_idx := i
 		btn_play_direct.pressed.connect(func():
+			playlist[cap_idx]["enabled"] = true
 			is_mp3_playing = true
 			is_mp3_paused = false
 			_play_track(cap_idx)
@@ -2241,6 +2664,20 @@ func _refresh_mp3_list() -> void:
 		chk.button_pressed = track["enabled"]
 		chk.toggled.connect(func(pressed: bool):
 			playlist[cap_idx]["enabled"] = pressed
+			if not pressed:
+				var any_enabled := false
+				for t in playlist:
+					if t["enabled"]:
+						any_enabled = true
+						break
+				if not any_enabled:
+					audio_player.stop()
+					is_mp3_playing = false
+					is_mp3_paused = false
+					audio_player.stream_paused = false
+					if lbl_mp3 != null:
+						lbl_mp3.text = "No Tracks Enabled"
+					_sync_mp3_ui()
 		)
 		row.add_child(chk)
 
@@ -2274,12 +2711,12 @@ func _build_con_license() -> void:
 	bg.color = Color8(89, 131, 192)
 	# -------------------------------------------------------------
 	bg.position = Vector2(15, 90)
-	bg.size = Vector2(520, 315)
+	bg.size = Vector2(520, 310)
 	con_license.add_child(bg)
 
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(20, 95)
-	scroll.size = Vector2(510, 305)
+	scroll.size = Vector2(510, 300)
 	# --- FIXED: Horizontal scrolling is disabled so the text wraps properly ---
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# --------------------------------------------------------------------------
@@ -2573,7 +3010,7 @@ PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGES."""
 	scroll.add_child(lbl_lic)
 
-	var btn_ok := _add_button(con_license, "OK!", Vector2(460, 415), Vector2(75, 30))
+	var btn_ok := _add_button(con_license, "OK!", Vector2(460, 410), Vector2(75, 30))
 	btn_ok.pressed.connect(func():
 		con_license.visible = false
 		con_credits.visible = true
@@ -2605,16 +3042,19 @@ func _build_dialogs() -> void:
 	file_dlg_load.add_filter("*.json, *.lts ; Linux Tycoon Save Games")
 	file_dlg_load.canceled.connect(unpause_game)
 	file_dlg_load.file_selected.connect(func(path: String):
-		current_save_path = path
 		var f := FileAccess.open(path, FileAccess.READ)
 		if f:
 			var raw := f.get_as_text()
 			f.close()
 			if GameManager.load_file_string(raw, true):
+				current_save_path = path
+				_reset_pause_button_ui()
 				_hide_all_containers()
 				unpause_game()
 				show_main_hud()
 				_refresh_notifications()
+			else:
+				unpause_game()
 		else:
 			unpause_game()
 	)
@@ -2630,7 +3070,7 @@ func _build_dialogs() -> void:
 		if f:
 			var raw := f.get_as_text()
 			f.close()
-			GameManager.load_file_string(raw, false)
+			GameManager.load_file_string(raw, false, path.get_file().get_basename())
 		unpause_game()
 	)
 	add_child(file_dlg_scenario)
@@ -2655,18 +3095,37 @@ func _add_button(parent: Control, text: String, pos: Vector2, sz: Vector2) -> Bu
 	return b
 
 func _setup_initial_positions() -> void:
-	var w := size.x if size.x > 0 else 620.0
+	var w := floorf(size.x) if size.x > 0 else 850.0
 	con_distro_stats.position = Vector2(5, 5)
-	con_overview.position = Vector2(w - con_overview.size.x - 5, 5)
-	con_distro_rank.position = Vector2(w - con_distro_rank.size.x - 5, 68)
-	con_notifications.position = Vector2(con_overview.position.x, 68)
 
-	for centered in [con_main_menu, con_intro, con_package_selection, con_worker_assignment, con_sacrifice_worker, con_new_release, con_settings, con_confirm_release, con_confirm_quit, con_confirm_desktop, con_confirm_save, con_credits, con_license, con_music]:
-		center_container(centered)
+	var right_x := 195.0
+	var overview_w := maxf(650.0, w - right_x - 5.0)
+	con_overview.position = Vector2(right_x, 5)
+	con_overview.size = Vector2(overview_w, 50)
+
+	con_distro_rank.position = Vector2(w - con_distro_rank.size.x - 5.0, 68)
+
+	var notif_w := maxf(420.0, con_distro_rank.position.x - right_x - 10.0)
+	con_notifications.position = Vector2(right_x, 68)
+	con_notifications.size = Vector2(notif_w, 401)
+	if notif_lbl != null:
+		notif_lbl.size = Vector2(notif_w - 82.0, 370)
+
+	var compact_dev := con_distro_stats.visible and not stats_btn_packages.visible
+	for beside in [con_package_selection, con_worker_assignment, con_sacrifice_worker]:
+		if beside != null:
+			if compact_dev and beside.visible:
+				_position_beside_dev_window(beside)
+			else:
+				center_container(beside)
+
+	for centered in [con_main_menu, con_intro, con_new_release, con_settings, con_hotkeys, con_confirm_release, con_confirm_quit, con_confirm_desktop, con_confirm_save, con_credits, con_license, con_music, con_mp3_player, con_adventure, con_adventure_license, con_confirm_leave_adventure]:
+		if centered != null:
+			center_container(centered)
 
 func center_container(ctrl: Control) -> void:
-	var w := size.x if size.x > 0 else 620.0
-	var h := (size.y - 22.0) if size.y > 22.0 else 388.0
+	var w := size.x if size.x > 0 else 850.0
+	var h := (size.y - 26.0) if size.y > 26.0 else 474.0
 	ctrl.position = Vector2(roundf((w - ctrl.size.x) / 2.0), roundf((h - ctrl.size.y) / 2.0))
 
 func _hide_all_containers() -> void:
@@ -2683,16 +3142,14 @@ func pause_game() -> void:
 	if btn_save_as_top != null:
 		btn_save_as_top.disabled = true
 		
-	if lbl_paused != null:
-		# Hide on main menu or intro screen, otherwise show it to indicate suspended state!
-		if con_main_menu != null and (con_main_menu.visible or con_intro.visible):
-			lbl_paused.visible = false
-		else:
-			lbl_paused.visible = true
+	_update_speed_indicator()
 
 func unpause_game() -> void:
-	if con_main_menu.visible or con_intro.visible:
-		return 
+	if con_main_menu.visible or con_intro.visible or _has_blocking_modal_open():
+		return
+	if GameManager.my_distro == null or GameManager.my_distro.released_ver <= 0:
+		return
+	day_timer.wait_time = SPEED_WAIT_TIMES.get(game_speed, 1.0)
 	day_timer.start()
 	
 	# Re-enable the buttons
@@ -2702,19 +3159,16 @@ func unpause_game() -> void:
 	if btn_save_as_top != null:
 		btn_save_as_top.disabled = false
 		
-	if lbl_paused != null:
-		lbl_paused.visible = GameManager.is_paused
+	_update_speed_indicator()
 
 func _on_btn_pause_pressed() -> void:
 	GameManager.is_paused = not GameManager.is_paused
 	if GameManager.is_paused:
 		btn_pause.icon = tex_play
-		lbl_paused.visible = true
-		_set_desktop_tooltip(btn_pause, "Resume Game")
 	else:
 		btn_pause.icon = tex_pause
-		lbl_paused.visible = false
-		_set_desktop_tooltip(btn_pause, "Pause Game")
+	_refresh_hotkey_tooltips()
+	_update_speed_indicator()
 
 func _on_day_timer_timeout() -> void:
 	if not GameManager.is_paused and GameManager.my_distro != null:
@@ -2744,7 +3198,7 @@ func _update_system_time() -> void:
 			lbl_sys_time.text = "%02d:%02d:%02d" % [t.hour, t.minute, t.second]
 			
 		if lbl_date != null:
-			lbl_date.offset_left = 5 + lbl_sys_time.get_minimum_size().x
+			lbl_date.offset_left = 5 + ceilf(lbl_sys_time.get_minimum_size().x)
 
 func _on_stats_updated() -> void:
 	if GameManager.my_distro == null:
@@ -2788,8 +3242,8 @@ func _on_new_release_ok_clicked() -> void:
 		GameManager.my_distro.hype += 5
 
 	GameManager.my_distro.release_new_version()
-	unpause_game()
 	con_new_release.visible = false
+	unpause_game()
 	show_main_hud()
 	GameManager.show_message("%s version %d.0 released!" % [GameManager.my_distro.name, GameManager.my_distro.released_ver])
 
@@ -2818,12 +3272,12 @@ func _build_con_adventure() -> void:
 	var term_bg := ColorRect.new()
 	term_bg.color = Color.BLACK
 	term_bg.position = Vector2(15, 65)
-	term_bg.size = Vector2(550, 340)
+	term_bg.size = Vector2(550, 335)
 	con_adventure.add_child(term_bg)
 
 	adventure_terminal = RichTextLabel.new()
 	adventure_terminal.position = Vector2(23, 73)
-	adventure_terminal.size = Vector2(534, 324)
+	adventure_terminal.size = Vector2(534, 319)
 	adventure_terminal.bbcode_enabled = true
 	adventure_terminal.scroll_following = false
 	adventure_terminal.add_theme_color_override("default_color", Color8(0, 255, 0))
@@ -2834,14 +3288,14 @@ func _build_con_adventure() -> void:
 	)
 	con_adventure.add_child(adventure_terminal)
 
-	var btn_lic := _add_button(con_adventure, "License", Vector2(405, 415), Vector2(75, 30))
+	var btn_lic := _add_button(con_adventure, "License", Vector2(405, 410), Vector2(75, 30))
 	btn_lic.pressed.connect(func():
 		center_container(con_adventure_license)
 		con_adventure_license.visible = true
 		con_adventure_license.move_to_front()
 	)
 
-	var btn_ok := _add_button(con_adventure, "OK!", Vector2(490, 415), Vector2(75, 30))
+	var btn_ok := _add_button(con_adventure, "OK!", Vector2(490, 410), Vector2(75, 30))
 	btn_ok.pressed.connect(func():
 		center_container(con_confirm_leave_adventure)
 		con_confirm_leave_adventure.visible = true
@@ -2871,12 +3325,12 @@ func _build_con_adventure_license() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color8(89, 131, 192)
 	bg.position = Vector2(15, 90)
-	bg.size = Vector2(520, 315)
+	bg.size = Vector2(520, 310)
 	con_adventure_license.add_child(bg)
 
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(20, 95)
-	scroll.size = Vector2(510, 305)
+	scroll.size = Vector2(510, 300)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	con_adventure_license.add_child(scroll)
 
@@ -2891,33 +3345,32 @@ func _build_con_adventure_license() -> void:
 		lbl_lic.text = "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)\nSee https://creativecommons.org/licenses/by-nc-sa/4.0/"
 	scroll.add_child(lbl_lic)
 
-	var btn_ok := _add_button(con_adventure_license, "OK!", Vector2(460, 415), Vector2(75, 30))
+	var btn_ok := _add_button(con_adventure_license, "OK!", Vector2(460, 410), Vector2(75, 30))
 	btn_ok.pressed.connect(func():
 		con_adventure_license.visible = false
 	)
 
 func _build_con_confirm_leave_adventure() -> void:
 	con_confirm_leave_adventure = DraggableWindow.new()
-	con_confirm_leave_adventure.size = Vector2(360, 160)
+	con_confirm_leave_adventure.size = Vector2(360, 180)
 	con_confirm_leave_adventure.z_index = 110
 	can_main.add_child(con_confirm_leave_adventure)
 
 	_add_label(con_confirm_leave_adventure, "Leave Adventure", Vector2(15, 12), Vector2(330, 20), 13)
 
-	var lbl_text := _add_label(con_confirm_leave_adventure, "Are you sure you want to leave\nLinux is Badass – The Adventure?", Vector2(15, 35), Vector2(330, 70), 13, HORIZONTAL_ALIGNMENT_CENTER)
+	var lbl_text := _add_label(con_confirm_leave_adventure, "Are you sure you want to leave\nLinux is Badass – The Adventure?", Vector2(15, 35), Vector2(330, 95), 13, HORIZONTAL_ALIGNMENT_CENTER)
 	lbl_text.add_theme_color_override("font_color", Color.WHITE)
 	lbl_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	var btn_yes := _add_button(con_confirm_leave_adventure, "Yes", Vector2(95, 115), Vector2(80, 30))
+	var btn_yes := _add_button(con_confirm_leave_adventure, "Yes", Vector2(95, 130), Vector2(80, 30))
 	btn_yes.pressed.connect(func():
 		con_confirm_leave_adventure.visible = false
 		con_adventure_license.visible = false
 		con_adventure.visible = false
-		if not con_main_menu.visible and not con_intro.visible:
-			unpause_game()
+		unpause_game()
 	)
 
-	var btn_no := _add_button(con_confirm_leave_adventure, "No", Vector2(185, 115), Vector2(80, 30))
+	var btn_no := _add_button(con_confirm_leave_adventure, "No", Vector2(185, 130), Vector2(80, 30))
 	btn_no.pressed.connect(func():
 		con_confirm_leave_adventure.visible = false
 	)

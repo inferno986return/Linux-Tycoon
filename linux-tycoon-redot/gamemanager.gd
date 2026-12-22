@@ -46,6 +46,7 @@ func reset_new_game_state() -> void:
 	the_date = int(Time.get_unix_time_from_system())
 	start_date = the_date
 	has_entered_dvd_era = false
+	is_paused = false
 	is_first_run = true
 	is_first_worker_paid = true
 	is_first_worker_volunteer = true
@@ -59,7 +60,11 @@ func reset_new_game_state() -> void:
 	my_distro.released_ver = 0
 
 	if not active_scenario_raw.is_empty():
-		load_file_string(active_scenario_raw, false)
+		if not load_file_string(active_scenario_raw, false, active_scenario_name):
+			active_scenario_raw = ""
+			active_scenario_name = "Standard"
+			build_initial_package_list()
+			build_initial_distro_list()
 	else:
 		build_initial_package_list()
 		build_initial_distro_list()
@@ -117,7 +122,7 @@ func build_initial_distro_list() -> void:
 	other_distros.clear()
 	# Matches StandardScenario embedded XML (which conMainMenu.Open loads)
 	var std_distros := [
-		["Ooboontoo", 100000, 12, "Midget;FlamingRodent;ReallyFreeOffice;PenguinZoomer;JustCards;Pictures-In-Folders;Mailinator;Chatchatchat;Calculator;Video Player"],
+		["Ooboontoo", 100000, 12, "Midget;FlamingRodent;ReallyFreeOffice;PenguinZoomer;JustCards;Pictures-In-Folders;Mailinator;Chatchatchat;Calculator;Video Player Thing"],
 		
 		# --- NEW: Competitively Configured LCOS ---
 		["LCOS", 85000, 2, "Midget;ShmoogleShrome;OkayOffice;CityMax;FragBlast4000;The Dork;PixelPusher;Lunduke Development Kit;IRC-o-Matic;Calculator"],
@@ -234,11 +239,13 @@ func new_day_new_productivity() -> void:
 	for i in range(packages_available.size()):
 		var vols := get_total_workers_volunteers_for_package(i)
 		if vols > 0:
-			if randi_range(0, int(100.0 / vols)) == 1:
+			var upper_vol := int(100.0 / vols)
+			if upper_vol <= 0 or randi_range(0, upper_vol) == 1:
 				packages_available[i].remove_a_bug()
 		var paid := get_total_workers_paid_for_package(i)
 		if paid > 0:
-			if randi_range(0, int(50.0 / paid)) == 1:
+			var upper_paid := int(50.0 / paid)
+			if upper_paid <= 0 or randi_range(0, upper_paid) == 1:
 				packages_available[i].remove_a_bug()
 
 func new_day_new_workers() -> void:
@@ -252,6 +259,7 @@ func new_day_new_workers() -> void:
 			
 			if is_first_worker_paid:
 				is_first_worker_paid = false
+				mark_milestone("first_paid")
 				show_message("You've been growing so much, you can now afford your first paid worker!  A paid worker can get twice as much done in a day than a volunteer!")
 			else:
 				var s := "s" if hired_amount > 1 else ""
@@ -273,6 +281,7 @@ func new_day_new_workers() -> void:
 			
 			if is_first_worker_volunteer:
 				is_first_worker_volunteer = false
+				mark_milestone("first_volunteer")
 				show_message("You just got your first volunteer!  You can assign workers to fix bugs on any package you like by using the 'Assign Workers' button.")
 			else:
 				var s := "s" if hired_amount > 1 else ""
@@ -355,6 +364,9 @@ func random_event() -> void:
 	# Roll 2: Draw 1 of all 60 events
 	var the_event := randi_range(1, 60)
 
+	if packages_available.is_empty():
+		return
+
 	var the_dist := randi_range(-1, other_distros.size() - 1)
 	if randi_range(1, 5) == 2:
 		the_dist = -1
@@ -381,7 +393,7 @@ func random_event() -> void:
 			new_linux_users_daily += 20
 			show_message("A new version of Windews is released. Nobody likes it. More new users are switching to Linux!  All Linux Distros rejoice!")
 		5:
-			new_linux_users_daily -= 20
+			new_linux_users_daily = maxi(10, new_linux_users_daily - 20)
 			show_message("A new version of Windews is released. And... and... this one is pretty good. People aren't switching to Linux quite so much...")
 		6:
 			if target.has_non_open_source_packages():
@@ -453,8 +465,8 @@ func random_event() -> void:
 			pkg.bugs = 0
 			show_message("%s has been updated to version %d.0. The developers managed to fix all known bugs!" % [pkg.name, pkg.version])
 		23:
-			if target.released_ver > 0:
-				target.hype -= 15
+			if my_distro.released_ver > 0:
+				my_distro.hype -= 15
 				show_message("Bryan's goats have wandered into your yard and chewed through your Ethernet cables. Your website goes down for a day.")
 		24:
 			new_linux_users_daily += 15
@@ -527,8 +539,6 @@ func random_event() -> void:
 				show_message("A major university's Computer Science department just standardized on %s for all lab machines! (+400 users)" % target.name)
 		39: # Chance (Bad): Rogue Maintainer Push
 			pkg.bugs += 5
-			if target.released_ver > 0:
-				target.hype -= 10
 			show_message("A rogue maintainer pushed an untested Friday-afternoon commit to %s. (+5 bugs)" % pkg.name)
 		40: # Community Chest (Good): Hackathon Volunteer Surge
 			if my_distro.released_ver > 0:
@@ -648,14 +658,17 @@ func load_file_string(content: String, is_save_file: bool, fallback_name: String
 	if trimmed.is_empty():
 		push_warning("Linux Tycoon: Loaded file is empty.")
 		return false
-	if not is_save_file:
-		active_scenario_raw = trimmed
+	var ok := false
 	if trimmed.begins_with("{"):
-		return load_json_string(trimmed, is_save_file, fallback_name)
+		ok = load_json_string(trimmed, is_save_file, fallback_name)
 	elif trimmed.begins_with("<"):
-		return load_xml_string(trimmed, is_save_file, fallback_name)
-	push_warning("Linux Tycoon: Unrecognized file format (starts with: '%s')" % trimmed.left(10))
-	return false
+		ok = load_xml_string(trimmed, is_save_file, fallback_name)
+	else:
+		push_warning("Linux Tycoon: Unrecognized file format (starts with: '%s')" % trimmed.left(10))
+		return false
+	if ok and not is_save_file:
+		active_scenario_raw = trimmed
+	return ok
 
 func generate_save_json() -> String:
 	var pkgs: Array[Dictionary] = []
@@ -695,31 +708,39 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 		push_warning("Linux Tycoon: Failed to parse JSON.")
 		return false
 
+	var raw_packages = parsed.get("packages", [])
+	if not (raw_packages is Array) or raw_packages.is_empty():
+		push_warning("Linux Tycoon: JSON file contains no packages.")
+		return false
+
 	packages_available.clear()
 	other_distros.clear()
 	triggered_milestones.clear()
 	for m in parsed.get("milestones", []):
-		mark_milestone(str(m)) # Make sure this is pure tabs
+		mark_milestone(str(m))
 
 	if is_save_file:
 		msg_text.clear()
 		msg_date.clear()
 		is_first_run = false
+		is_first_worker_paid = true
+		is_first_worker_volunteer = true
 
 	var rules = parsed.get("rules", {})
 	if rules is Dictionary:
 		if rules.has("daily_users"):
-			new_linux_users_daily = int(rules["daily_users"])
+			new_linux_users_daily = maxi(10, int(rules["daily_users"]))
 		if rules.has("max_media_mb"):
-			max_media_mb = int(rules["max_media_mb"])
+			max_media_mb = maxi(1, int(rules["max_media_mb"]))
 		if rules.has("has_entered_dvd_era"):
 			has_entered_dvd_era = bool(rules["has_entered_dvd_era"])
 		if rules.has("start_date"):
 			var sd = rules["start_date"]
 			var parsed_start := int(Time.get_unix_time_from_datetime_string(sd)) if sd is String else int(sd)
-			start_date = parsed_start
-			if not is_save_file:
-				the_date = parsed_start
+			if parsed_start > 0:
+				start_date = parsed_start
+				if not is_save_file:
+					the_date = parsed_start
 
 	if is_save_file:
 		if parsed.has("date"):
@@ -731,7 +752,7 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 		active_scenario_name = s_name if not s_name.is_empty() else fallback_name
 		scenario_loaded.emit(active_scenario_name)
 
-	for p_dict in parsed.get("packages", []):
+	for p_dict in raw_packages:
 		if p_dict is Dictionary:
 			packages_available.append(PackageData.from_dict(p_dict))
 
@@ -750,6 +771,9 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 					other_distros.append(d)
 
 	if is_save_file:
+		if my_distro == null:
+			push_warning("Linux Tycoon: Save file contains no player distro.")
+			return false
 		for ev in parsed.get("events", []):
 			if ev is Dictionary:
 				msg_text.append(str(ev.get("message", "")))
@@ -786,11 +810,13 @@ func load_xml_string(xml_content: String, is_save_file: bool, fallback_name: Str
 
 	packages_available.clear()
 	other_distros.clear()
+	triggered_milestones.clear()
 	if is_save_file:
-		triggered_milestones.clear()
 		msg_text.clear()
 		msg_date.clear()
 		is_first_run = false
+		is_first_worker_paid = true
+		is_first_worker_volunteer = true
 
 	var distro_counter := 0
 
@@ -850,6 +876,10 @@ func load_xml_string(xml_content: String, is_save_file: bool, fallback_name: Str
 						msg_text.append(parser.get_named_attribute_value_safe("message"))
 						msg_date.append(int(parser.get_named_attribute_value_safe("date").to_float()))
 
+	if packages_available.is_empty() or (is_save_file and my_distro == null):
+		push_warning("Linux Tycoon: XML file was missing required packages or player distro.")
+		return false
+
 	_sync_loaded_state_flags()
 	stats_updated.emit()
 	return true
@@ -858,10 +888,10 @@ func _sync_loaded_state_flags() -> void:
 	if my_distro == null:
 		return
 
-	if my_distro.workers_paid > 0:
+	if my_distro.workers_paid > 0 or has_milestone("first_paid"):
 		is_first_worker_paid = false
 		mark_milestone("first_paid")
-	if my_distro.workers_volunteers > 0:
+	if my_distro.workers_volunteers > 0 or has_milestone("first_volunteer"):
 		is_first_worker_volunteer = false
 		mark_milestone("first_volunteer")
 	if my_distro.get_distro_size_in_mb() > max_media_mb:
