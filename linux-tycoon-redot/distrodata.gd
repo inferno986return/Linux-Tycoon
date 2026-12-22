@@ -18,7 +18,13 @@ var workers_volunteers: int = 0
 var workers_volunteers_assigned: Array[int] = []
 var ai_release_interval: int = 0
 var ai_personality: String = ""
+var user_history: Array[int] = []
 var logo: Texture2D = null
+
+func record_user_history() -> void:
+	user_history.append(users)
+	if user_history.size() > 30:
+		user_history.pop_front()
 
 func add_package_to_distro(package_index: int) -> void:
 	if not is_package_in_distro(package_index):
@@ -213,7 +219,8 @@ func to_dict() -> Dictionary:
 		"workers_paid_assigned": workers_paid_assigned.duplicate(),
 		"workers_volunteers_assigned": workers_volunteers_assigned.duplicate(),
 		"ai_release_interval": ai_release_interval,
-		"ai_personality": ai_personality
+		"ai_personality": ai_personality,
+		"user_history": user_history.duplicate()
 	}
 
 static func from_dict(data: Dictionary, is_save_file: bool) -> DistroData:
@@ -240,6 +247,12 @@ static func from_dict(data: Dictionary, is_save_file: bool) -> DistroData:
 		d.released_bugs = int(data.get("released_bugs", 0))
 		d.ai_release_interval = int(data.get("ai_release_interval", 0))
 		d.ai_personality = str(data.get("ai_personality", ""))
+		var hist = data.get("user_history", [])
+		if hist is Array:
+			for h_val in hist:
+				d.user_history.append(int(h_val))
+		if d.user_history.is_empty():
+			d.user_history.append(d.users)
 
 		var paid_arr = data.get("workers_paid_assigned", [])
 		if paid_arr is Array:

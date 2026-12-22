@@ -8,7 +8,25 @@ var my_distro: DistroData
 var other_distros: Array[DistroData] = []
 var packages_available: Array[PackageData] = []
 
+const MEDAL_DEFS := [
+	["first_release", "Hello, World!", "Release version 1.0 of your Linux distribution."],
+	["top_10", "Big Leagues", "Break into the Top 10 on DistroRank."],
+	["rank_1", "King of the Penguins", "Claim the #1 spot on DistroRank."],
+	["dynasty_1y", "Long Live the King", "Hold #1 on DistroRank for 365 consecutive days."],
+	["users_100k", "Six Figures", "Reach 100,000 active users."],
+	["users_150k", "Linux Powerhouse", "Reach 150,000 active users."],
+	["zero_bugs", "Mythical Unicorn", "Achieve 0 bugs across your entire distribution."],
+	["got_flash_drive", "Got a Flash Drive?", "Ship a release larger than 700 MB."],
+	["years_10", "Decade of Penguins", "Survive 10 in-game years (DVD Era)."],
+	["years_20", "USB Veteran", "Survive 20 in-game years (USB Flash Drive Era)."],
+	["years_50", "Half-Century Distro", "Survive 50 in-game years."],
+	["years_100", "Immortal Kernel", "Survive 100 in-game years."]
+]
+
 var triggered_milestones: Dictionary = {} # Acts as a set: { "rank_1": true, ... }
+var unlocked_medals: Dictionary = {} # Acts as a set: { "first_release": true, ... }
+var days_at_rank_1: int = 0
+var playtime_seconds: float = 0.0
 var is_first_run: bool = true
 var is_first_worker_paid: bool = true
 var is_first_worker_volunteer: bool = true
@@ -40,6 +58,56 @@ func trigger_milestone(id: String, message: String) -> bool:
 	show_message(message)
 	return true
 
+func has_medal(id: String) -> bool:
+	return unlocked_medals.get(id, false)
+
+func unlock_medal(id: String, silent: bool = false) -> bool:
+	if has_medal(id):
+		return false
+	unlocked_medals[id] = true
+	if not silent:
+		for m in MEDAL_DEFS:
+			if m[0] == id:
+				show_message("Medal Unlocked: %s — %s" % [m[1], m[2]])
+				break
+	return true
+
+func check_medals(silent: bool = false) -> void:
+	if my_distro == null or my_distro.released_ver <= 0:
+		return
+	unlock_medal("first_release", silent)
+	var rank := _get_my_rank()
+	if rank <= 10:
+		unlock_medal("top_10", silent)
+	if rank == 1:
+		unlock_medal("rank_1", silent)
+	if days_at_rank_1 >= 365:
+		unlock_medal("dynasty_1y", silent)
+	if my_distro.users >= 100000:
+		unlock_medal("users_100k", silent)
+	if my_distro.users >= 150000:
+		unlock_medal("users_150k", silent)
+	if my_distro.packages_included.size() > 0 and my_distro.get_distro_bugs() == 0:
+		unlock_medal("zero_bugs", silent)
+	if my_distro.get_distro_size_in_mb() > 700:
+		unlock_medal("got_flash_drive", silent)
+	var elapsed_days := int(maxf(0.0, float(the_date - start_date) / 86400.0))
+	if elapsed_days >= 3650:
+		unlock_medal("years_10", silent)
+	if elapsed_days >= 7300:
+		unlock_medal("years_20", silent)
+	if elapsed_days >= 18250:
+		unlock_medal("years_50", silent)
+	if elapsed_days >= 36500:
+		unlock_medal("years_100", silent)
+
+func format_playtime() -> String:
+	var total := int(playtime_seconds)
+	var hrs := total / 3600
+	var mins := (total % 3600) / 60
+	var secs := total % 60
+	return "%02d:%02d:%02d" % [hrs, mins, secs]
+
 func _ready() -> void:
 	the_date = int(Time.get_unix_time_from_system())
 	reset_new_game_state()
@@ -50,6 +118,8 @@ func reset_new_game_state() -> void:
 	has_entered_dvd_era = false
 	has_entered_usb_era = false
 	volunteers_sacrificed = 0
+	days_at_rank_1 = 0
+	playtime_seconds = 0.0
 	is_paused = false
 	is_first_run = true
 	is_first_worker_paid = true
@@ -62,6 +132,7 @@ func reset_new_game_state() -> void:
 	my_distro = DistroData.new()
 	my_distro.version = 1
 	my_distro.released_ver = 0
+	my_distro.record_user_history()
 
 	if not active_scenario_raw.is_empty():
 		if not load_file_string(active_scenario_raw, false, active_scenario_name):
@@ -74,6 +145,7 @@ func reset_new_game_state() -> void:
 		build_initial_distro_list()
 	
 	triggered_milestones.clear()
+	unlocked_medals.clear()
 
 func build_initial_package_list() -> void:
 	packages_available.clear()
@@ -209,9 +281,9 @@ func build_initial_distro_list() -> void:
 		["Prune", 810, 9, "Midget;FlamingRodent;OkayOffice;PixelPusher;Mailinator"],
 		["ChakaLaka", 2100, 3, "QDE;FlamingRodent;ReallyFreeOffice;The Dork"],
 		["SunGlassesNix", 15, 2, "UCDE;Text-O-Web;SpAnDeX;OkayOffice;PenguinZoomer;PixelPusher;Calculator;Video Player Thing"],
-		["nadrimajstorux", 0, 1, ""],
-		["Tauser Linux", 0, 1, ""],
-		["Mattian", 0, 1, ""]
+		["nadrimajstorux", 90, 2, "FeatherWM;Text-O-Web;MarkDowner;JustPascal;SysPeek;AmpBox Player"],
+		["Tauser Linux", 140, 2, "BoxyDE;BraveSirRobin;TinyWrite;TuxRacer Classic;PigeonIM;TimeVault Backup"],
+		["Mattian", 65, 2, "Retro95 DE;ShmoogleShrome;TinyWrite;SuperPenguinKart;MineSweeperix;SoundWave Studio"]
 	]
 	for item in std_distros:
 		var d := DistroData.new()
@@ -251,6 +323,8 @@ func _init_rival_ai(stagger_dates: bool = false) -> void:
 			if stagger_dates and d.packages_included.size() > 0:
 				d.released_date = the_date - randi_range(10, d.ai_release_interval - 10) * 86400
 				d.released_bugs = d.get_distro_bugs()
+		if d.user_history.is_empty():
+			d.record_user_history()
 
 func get_distro(i: int) -> DistroData:
 	return my_distro if i == -1 else other_distros[i]
@@ -304,6 +378,10 @@ func increment_by_a_day() -> void:
 
 	if my_distro.released_ver > 0:
 		var my_rank := _get_my_rank()
+		if my_rank == 1:
+			days_at_rank_1 += 1
+		else:
+			days_at_rank_1 = 0
 		if my_rank <= 10:
 			trigger_milestone("top_10", "Incredible! %s has just broken into the Top 10 on DistroRank! You're in the big leagues now!" % my_distro.name)
 		if my_rank == 1:
@@ -314,6 +392,7 @@ func increment_by_a_day() -> void:
 			trigger_milestone("ver_10", "Version 10.0 of %s! Most distros get abandoned after version 1.2. Your stubbornness is truly inspiring." % my_distro.name)
 		if my_distro.packages_included.size() > 0 and my_distro.get_distro_bugs() == 0:
 			trigger_milestone("zero_bugs", "Wow! Your workers just squashed the very last bug in %s! A zero-bug Linux distro... I never thought I'd see the day! (Enjoy it before they find more tomorrow.)" % my_distro.name)
+		check_medals()
 
 	new_day_new_users()
 	new_day_new_workers()
@@ -420,7 +499,7 @@ func _update_rival_ai() -> void:
 	if packages_available.is_empty() or my_distro == null or my_distro.released_ver <= 0:
 		return
 	for d in other_distros:
-		if d.packages_included.is_empty() or d.users <= 0:
+		if d.packages_included.is_empty():
 			continue
 		if d.ai_release_interval <= 0:
 			_init_rival_ai(false)
@@ -736,10 +815,12 @@ func new_day_new_users() -> void:
 	for d in other_distros:
 		d.new_user_change = clampi(d.new_user_change, -255, 255)
 
-	# Apply and floor at 0
+	# Apply and floor at 0, then record daily user history for 30-day trend graphs
 	my_distro.users = maxi(0, my_distro.users + my_distro.new_user_change)
+	my_distro.record_user_history()
 	for d in other_distros:
 		d.users = maxi(0, d.users + d.new_user_change)
+		d.record_user_history()
 
 func random_event() -> void:
 	if my_distro.released_ver <= 0:
@@ -1207,12 +1288,15 @@ func generate_save_json() -> String:
 			"start_date": start_date,
 			"has_entered_dvd_era": has_entered_dvd_era,
 			"has_entered_usb_era": has_entered_usb_era,
-			"volunteers_sacrificed": volunteers_sacrificed
+			"volunteers_sacrificed": volunteers_sacrificed,
+			"days_at_rank_1": days_at_rank_1,
+			"playtime_seconds": playtime_seconds
 		},
 		"packages": pkgs,
 		"distros": distros,
 		"events": events,
-		"milestones": triggered_milestones.keys()
+		"milestones": triggered_milestones.keys(),
+		"medals": unlocked_medals.keys()
 	}
 	return JSON.stringify(payload, "\t")
 
@@ -1230,8 +1314,11 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 	packages_available.clear()
 	other_distros.clear()
 	triggered_milestones.clear()
+	unlocked_medals.clear()
 	for m in parsed.get("milestones", []):
 		mark_milestone(str(m))
+	for med in parsed.get("medals", []):
+		unlocked_medals[str(med)] = true
 
 	if is_save_file:
 		msg_text.clear()
@@ -1252,6 +1339,10 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 			has_entered_usb_era = bool(rules["has_entered_usb_era"])
 		if rules.has("volunteers_sacrificed"):
 			volunteers_sacrificed = maxi(0, int(rules["volunteers_sacrificed"]))
+		if rules.has("days_at_rank_1"):
+			days_at_rank_1 = maxi(0, int(rules["days_at_rank_1"]))
+		if rules.has("playtime_seconds"):
+			playtime_seconds = maxf(0.0, float(rules["playtime_seconds"]))
 		if rules.has("start_date"):
 			var sd = rules["start_date"]
 			var parsed_start := int(Time.get_unix_time_from_datetime_string(sd)) if sd is String else int(sd)
@@ -1417,6 +1508,8 @@ func _sync_loaded_state_flags() -> void:
 	if my_distro.get_distro_size_in_mb() > max_media_mb:
 		mark_milestone("media_size_warn")
 
+	if my_distro.user_history.is_empty():
+		my_distro.record_user_history()
 	if my_distro.released_ver > 0:
 		var rank := _get_my_rank()
 		if rank <= 10:
@@ -1429,3 +1522,4 @@ func _sync_loaded_state_flags() -> void:
 			mark_milestone("ver_10")
 		if my_distro.packages_included.size() > 0 and my_distro.get_distro_bugs() == 0:
 			mark_milestone("zero_bugs")
+		check_medals(true)
