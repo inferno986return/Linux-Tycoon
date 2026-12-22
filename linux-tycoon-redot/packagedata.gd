@@ -22,6 +22,7 @@ var popularity: int = 0
 var size_in_mb: int = 0
 var type_of_software: int = SoftwareType.UTILITY
 var version: int = 1
+var is_abandoned: bool = false
 var logo: Texture2D = null
 
 func _init(p_name: String = "", p_bugs: int = 0, p_desc: String = "", p_os: bool = true, p_nerd: int = 0, p_pop: int = 0, p_size: int = 0, p_type: int = 1, p_ver: int = 1) -> void:
@@ -61,6 +62,7 @@ func to_dict() -> Dictionary:
 		"bugs": bugs,
 		"description": description,
 		"is_open_source": is_open_source,
+		"is_abandoned": is_abandoned,
 		"nerd_cred": nerd_cred,
 		"popularity": popularity,
 		"size_in_mb": size_in_mb,
@@ -69,7 +71,7 @@ func to_dict() -> Dictionary:
 	}
 
 static func from_dict(d: Dictionary) -> PackageData:
-	return PackageData.new(
+	var pkg := PackageData.new(
 		str(d.get("name", "")),
 		int(d.get("bugs", 0)),
 		str(d.get("description", "")),
@@ -80,6 +82,8 @@ static func from_dict(d: Dictionary) -> PackageData:
 		int(d.get("type_of_software", SoftwareType.UTILITY)),
 		int(d.get("version", 1))
 	)
+	pkg.is_abandoned = bool(d.get("is_abandoned", false))
+	return pkg
 
 func get_package_xml() -> String:
 	var isos := "True" if is_open_source else "False"

@@ -5,6 +5,7 @@ var sys_timer: Timer
 var lbl_date: Label
 var lbl_sys_time: Label 
 var btn_pause: Button
+var btn_speed: Button
 var lbl_paused: Label
 var btn_settings_top: Button 
 var btn_close_top: Button
@@ -127,6 +128,7 @@ var tex_redot: Texture2D
 
 var tex_pause: Texture2D
 var tex_play: Texture2D
+var tex_speed: Texture2D
 var tex_settings: Texture2D
 var tex_close: Texture2D
 var tex_skip_prev: Texture2D
@@ -189,6 +191,8 @@ func _ready() -> void:
 		tex_pause = load("res://icons/pause_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png")
 	if ResourceLoader.exists("res://icons/play_arrow_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png"):
 		tex_play = load("res://icons/play_arrow_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png")
+	if ResourceLoader.exists("res://icons/speed_48dp_E3E3E3_FILL0_wght400_GRAD0_opsz48.png"):
+		tex_speed = load("res://icons/speed_48dp_E3E3E3_FILL0_wght400_GRAD0_opsz48.png")
 	if ResourceLoader.exists("res://icons/settings_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png"):
 		tex_settings = load("res://icons/settings_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png")
 	if ResourceLoader.exists("res://icons/close_18dp_E3E3E3_FILL1_wght700_GRAD0_opsz20.png"):
@@ -430,6 +434,12 @@ func _refresh_hotkey_tooltips() -> void:
 	if btn_pause != null:
 		var pause_verb := "Resume Game" if GameManager.is_paused else "Pause Game"
 		_set_desktop_tooltip(btn_pause, "%s (%s)" % [pause_verb, _get_hotkey_label("pause_toggle")])
+	if btn_speed != null:
+		var spd_names := {1: "Normal (1x)", 2: "Fast (2x)", 3: "Extreme (3x)"}
+		var spd_label: String = "Paused (0x)" if GameManager.is_paused else spd_names.get(game_speed, "Normal (1x)")
+		_set_desktop_tooltip(btn_speed, "Game Speed: %s — Click to cycle (%s/%s/%s)" % [
+			spd_label, _get_hotkey_label("speed_1"), _get_hotkey_label("speed_2"), _get_hotkey_label("speed_3")
+		])
 	if stats_btn_packages != null:
 		_set_desktop_tooltip(stats_btn_packages, "Edit Packages (%s)" % _get_hotkey_label("packages"))
 	if stats_btn_workers != null:
@@ -480,6 +490,13 @@ func _update_speed_indicator() -> void:
 		lbl_paused.visible = true
 	else:
 		lbl_paused.visible = false
+
+func _cycle_game_speed() -> void:
+	if GameManager.is_paused:
+		_set_game_speed(game_speed if game_speed >= 1 else 1)
+	else:
+		var next_spd := (game_speed % 3) + 1
+		_set_game_speed(next_spd)
 
 func _set_game_speed(spd: int) -> void:
 	if con_main_menu.visible or con_intro.visible or _has_blocking_modal_open():
@@ -830,10 +847,11 @@ func _build_base_layout() -> void:
 	lbl_date.anchor_left = 0.0
 	lbl_date.anchor_right = 0.5
 	lbl_date.offset_left = 85
-	lbl_date.offset_right = -200 
+	lbl_date.offset_right = -215
 	lbl_date.offset_top = 2
 	lbl_date.offset_bottom = 24
 	lbl_date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_date.mouse_filter = Control.MOUSE_FILTER_STOP
 	lbl_date.add_theme_color_override("font_color", Color.BLACK)
 	lbl_date.visible = false
 	top_bar.add_child(lbl_date)
@@ -849,12 +867,33 @@ func _build_base_layout() -> void:
 	var sb_icon_pressed := sb_icon_btn.duplicate()
 	sb_icon_pressed.bg_color = Color8(35, 75, 140)
 
+	# Game Speed Button (left of the MP3 Player)
+	btn_speed = Button.new()
+	btn_speed.anchor_left = 0.5
+	btn_speed.anchor_right = 0.5
+	btn_speed.offset_left = -215
+	btn_speed.offset_right = -185
+	btn_speed.offset_top = 2
+	btn_speed.offset_bottom = 24
+	btn_speed.icon = tex_speed
+	btn_speed.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_speed.expand_icon = true
+	btn_speed.add_theme_constant_override("icon_max_width", 16)
+	btn_speed.add_theme_stylebox_override("normal", sb_icon_btn)
+	btn_speed.add_theme_stylebox_override("hover", sb_icon_hover)
+	btn_speed.add_theme_stylebox_override("pressed", sb_icon_pressed)
+	btn_speed.add_theme_stylebox_override("disabled", sb_icon_btn)
+	btn_speed.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn_speed.visible = false
+	btn_speed.pressed.connect(_cycle_game_speed)
+	top_bar.add_child(btn_speed)
+
 	# MP3 Player List Button
 	btn_mp3_player = Button.new()
 	btn_mp3_player.anchor_left = 0.5
 	btn_mp3_player.anchor_right = 0.5
-	btn_mp3_player.offset_left = -200
-	btn_mp3_player.offset_right = -170
+	btn_mp3_player.offset_left = -180
+	btn_mp3_player.offset_right = -150
 	btn_mp3_player.offset_top = 2
 	btn_mp3_player.offset_bottom = 24
 	btn_mp3_player.icon = tex_list
@@ -870,8 +909,8 @@ func _build_base_layout() -> void:
 	btn_skip_prev = Button.new()
 	btn_skip_prev.anchor_left = 0.5
 	btn_skip_prev.anchor_right = 0.5
-	btn_skip_prev.offset_left = -165
-	btn_skip_prev.offset_right = -135
+	btn_skip_prev.offset_left = -145
+	btn_skip_prev.offset_right = -115
 	btn_skip_prev.offset_top = 2
 	btn_skip_prev.offset_bottom = 24
 	btn_skip_prev.icon = tex_skip_prev
@@ -885,10 +924,11 @@ func _build_base_layout() -> void:
 
 	mp3_bg = ColorRect.new()
 	mp3_bg.color = Color.BLACK
+	mp3_bg.clip_contents = true
 	mp3_bg.anchor_left = 0.5
 	mp3_bg.anchor_right = 0.5
-	mp3_bg.offset_left = -130
-	mp3_bg.offset_right = 130
+	mp3_bg.offset_left = -110
+	mp3_bg.offset_right = 140
 	mp3_bg.offset_top = 2
 	mp3_bg.offset_bottom = 24
 	top_bar.add_child(mp3_bg)
@@ -920,8 +960,8 @@ func _build_base_layout() -> void:
 	btn_skip_next = Button.new()
 	btn_skip_next.anchor_left = 0.5
 	btn_skip_next.anchor_right = 0.5
-	btn_skip_next.offset_left = 135
-	btn_skip_next.offset_right = 165
+	btn_skip_next.offset_left = 145
+	btn_skip_next.offset_right = 175
 	btn_skip_next.offset_top = 2
 	btn_skip_next.offset_bottom = 24
 	btn_skip_next.icon = tex_skip_next
@@ -936,8 +976,8 @@ func _build_base_layout() -> void:
 	btn_mute = Button.new()
 	btn_mute.anchor_left = 0.5
 	btn_mute.anchor_right = 0.5
-	btn_mute.offset_left = 170
-	btn_mute.offset_right = 200
+	btn_mute.offset_left = 180
+	btn_mute.offset_right = 210
 	btn_mute.offset_top = 2
 	btn_mute.offset_bottom = 24
 	btn_mute.icon = tex_volume_up
@@ -1001,8 +1041,8 @@ func _build_base_layout() -> void:
 	lbl_paused = Label.new()
 	lbl_paused.anchor_left = 0.5
 	lbl_paused.anchor_right = 1.0
-	lbl_paused.offset_left = 200 
-	lbl_paused.offset_right = -140 
+	lbl_paused.offset_left = 210
+	lbl_paused.offset_right = -140
 	lbl_paused.offset_top = 2
 	lbl_paused.offset_bottom = 24
 	lbl_paused.text = "Paused"
@@ -1553,7 +1593,10 @@ func _build_con_package_selection() -> void:
 	opt_sort.position = Vector2(270, 405) # Moved up from 415
 	opt_sort.size = Vector2(230, 30)
 	opt_sort.add_item("Sort: Default")
+	opt_sort.add_item("Sort: Selected First")
+	opt_sort.add_item("Sort: Unselected First")
 	opt_sort.add_item("Sort: Alphabetical")
+	opt_sort.add_item("Sort: Category")
 	opt_sort.add_item("Sort: Bug Count")
 	opt_sort.add_item("Sort: Nerd Cred")
 	opt_sort.add_item("Sort: Open Source")
@@ -1588,39 +1631,60 @@ func _refresh_package_selection() -> void:
 	for i in range(GameManager.packages_available.size()):
 		sorted_indices.append(i)
 
-	if pkg_sort_mode == 1: # Alphabetical
+	if pkg_sort_mode == 1: # Selected First
+		sorted_indices.sort_custom(func(a: int, b: int) -> bool:
+			var sel_a := d.is_package_in_distro(a)
+			var sel_b := d.is_package_in_distro(b)
+			if sel_a != sel_b: return sel_a
+			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
+		)
+	elif pkg_sort_mode == 2: # Unselected First
+		sorted_indices.sort_custom(func(a: int, b: int) -> bool:
+			var sel_a := d.is_package_in_distro(a)
+			var sel_b := d.is_package_in_distro(b)
+			if sel_a != sel_b: return not sel_a
+			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
+		)
+	elif pkg_sort_mode == 3: # Alphabetical
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool: 
 			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
 		)
-	elif pkg_sort_mode == 2: # Bug Count
+	elif pkg_sort_mode == 4: # Category
+		sorted_indices.sort_custom(func(a: int, b: int) -> bool:
+			var cat_a := GameManager.packages_available[a].get_category_name()
+			var cat_b := GameManager.packages_available[b].get_category_name()
+			if cat_a != cat_b: return cat_a < cat_b
+			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
+		)
+	elif pkg_sort_mode == 5: # Bug Count
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool: 
 			var val_a = GameManager.packages_available[a].bugs
 			var val_b = GameManager.packages_available[b].bugs
 			if val_a != val_b: return val_a > val_b
 			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
 		)
-	elif pkg_sort_mode == 3: # Nerd Cred
+	elif pkg_sort_mode == 6: # Nerd Cred
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool: 
 			var val_a = GameManager.packages_available[a].nerd_cred
 			var val_b = GameManager.packages_available[b].nerd_cred
 			if val_a != val_b: return val_a > val_b
 			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
 		)
-	elif pkg_sort_mode == 4: # Open Source (True > False)
+	elif pkg_sort_mode == 7: # Open Source (True > False)
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool: 
 			var val_a = GameManager.packages_available[a].is_open_source
 			var val_b = GameManager.packages_available[b].is_open_source
 			if val_a != val_b: return val_a
 			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
 		)
-	elif pkg_sort_mode == 5: # Popularity
+	elif pkg_sort_mode == 8: # Popularity
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool:
 			var val_a = GameManager.packages_available[a].popularity
 			var val_b = GameManager.packages_available[b].popularity
 			if val_a != val_b: return val_a > val_b
 			return GameManager.packages_available[a].name < GameManager.packages_available[b].name
 		)
-	elif pkg_sort_mode == 6: # Size
+	elif pkg_sort_mode == 9: # Size
 		sorted_indices.sort_custom(func(a: int, b: int) -> bool:
 			var val_a = GameManager.packages_available[a].size_in_mb
 			var val_b = GameManager.packages_available[b].size_in_mb
@@ -1650,9 +1714,10 @@ func _refresh_package_selection() -> void:
 		)
 		row.add_child(chk)
 
-		var title := "%s %d.0 - %s" % [p.name, p.version, p.get_category_name()]
+		var status_tag := " [ABANDONED]" if p.is_abandoned else ""
+		var title := "%s %d.0 - %s%s" % [p.name, p.version, p.get_category_name(), status_tag]
 		var l_title := _add_label(row, title, Vector2(50, 6), Vector2(490, 16), 13)
-		l_title.add_theme_color_override("font_color", Color.BLACK)
+		l_title.add_theme_color_override("font_color", Color8(160, 30, 30) if p.is_abandoned else Color.BLACK)
 
 		var l_desc := _add_label(row, p.description, Vector2(50, 22), Vector2(490, 16), 11)
 		l_desc.add_theme_color_override("font_color", Color8(50, 50, 50))
@@ -1909,7 +1974,7 @@ func _refresh_worker_assignment() -> void:
 	work_lbl_avail_vol.text = "%d / %d" % [d.get_distro_worker_available_volunteer(), d.workers_volunteers]
 
 	var sel_pkg := GameManager.packages_available[d.packages_included[work_selected_idx]]
-	work_lbl_pkg_name.text = sel_pkg.name
+	work_lbl_pkg_name.text = sel_pkg.name + (" [ABANDONED]" if sel_pkg.is_abandoned else "")
 	work_lbl_assign_paid.text = str(d.workers_paid_assigned[work_selected_idx])
 	work_lbl_assign_vol.text = str(d.workers_volunteers_assigned[work_selected_idx])
 
@@ -1944,8 +2009,9 @@ func _build_con_sacrifice_worker() -> void:
 		var d := GameManager.my_distro
 		if d.get_distro_worker_available_volunteer() > 0:
 			d.workers_volunteers -= 1
-			var hype_change := randi_range(-5, 15)
-			var user_change := randi_range(-30, 65)
+			GameManager.volunteers_sacrificed += 1
+			var hype_change := randi_range(-4, 18)
+			var user_change := randi_range(-25, 95)
 			d.hype += hype_change
 			d.users = maxi(0, d.users + user_change)
 
@@ -2308,6 +2374,7 @@ func _build_con_confirm_quit() -> void:
 		_reset_pause_button_ui()
 
 		btn_save_as_top.visible = false
+		btn_speed.visible = false
 		lbl_date.visible = false
 		btn_pause.visible = false
 		lbl_paused.visible = false
@@ -3139,6 +3206,8 @@ func pause_game() -> void:
 	# Grey out instead of hiding
 	if btn_pause != null:
 		btn_pause.disabled = true
+	if btn_speed != null:
+		btn_speed.disabled = true
 	if btn_save_as_top != null:
 		btn_save_as_top.disabled = true
 		
@@ -3156,6 +3225,9 @@ func unpause_game() -> void:
 	if btn_pause != null:
 		btn_pause.disabled = false
 		btn_pause.visible = true
+	if btn_speed != null:
+		btn_speed.disabled = false
+		btn_speed.visible = true
 	if btn_save_as_top != null:
 		btn_save_as_top.disabled = false
 		
@@ -3203,8 +3275,12 @@ func _update_system_time() -> void:
 func _on_stats_updated() -> void:
 	if GameManager.my_distro == null:
 		lbl_date.text = ""
+		lbl_date.tooltip_text = ""
 	else:
 		lbl_date.text = GameManager.format_date(GameManager.the_date)
+		var elapsed_sec := maxi(0, GameManager.the_date - GameManager.start_date)
+		var elapsed_days := int(elapsed_sec / 86400.0)
+		_set_desktop_tooltip(lbl_date, "Day %d (%d in-game seconds elapsed)" % [elapsed_days, elapsed_sec])
 	if con_distro_stats.visible:
 		_refresh_distro_stats()
 	if con_overview.visible:
@@ -3221,7 +3297,8 @@ func show_main_hud() -> void:
 	con_distro_rank.visible = true
 	con_overview.visible = true
 	con_notifications.visible = true
-	btn_save_as_top.visible = true 
+	btn_save_as_top.visible = true
+	btn_speed.visible = true
 	lbl_date.visible = true 
 	_on_stats_updated()
 
@@ -3242,6 +3319,7 @@ func _on_new_release_ok_clicked() -> void:
 		GameManager.my_distro.hype += 5
 
 	GameManager.my_distro.release_new_version()
+	GameManager.triggered_milestones.erase("stale_release_warn")
 	con_new_release.visible = false
 	unpause_game()
 	show_main_hud()

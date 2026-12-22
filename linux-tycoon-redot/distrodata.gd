@@ -16,6 +16,8 @@ var workers_paid: int = 0
 var workers_paid_assigned: Array[int] = []
 var workers_volunteers: int = 0
 var workers_volunteers_assigned: Array[int] = []
+var ai_release_interval: int = 0
+var ai_personality: String = ""
 var logo: Texture2D = null
 
 func add_package_to_distro(package_index: int) -> void:
@@ -209,7 +211,9 @@ func to_dict() -> Dictionary:
 		"workers_paid": workers_paid,
 		"workers_volunteers": workers_volunteers,
 		"workers_paid_assigned": workers_paid_assigned.duplicate(),
-		"workers_volunteers_assigned": workers_volunteers_assigned.duplicate()
+		"workers_volunteers_assigned": workers_volunteers_assigned.duplicate(),
+		"ai_release_interval": ai_release_interval,
+		"ai_personality": ai_personality
 	}
 
 static func from_dict(data: Dictionary, is_save_file: bool) -> DistroData:
@@ -234,6 +238,8 @@ static func from_dict(data: Dictionary, is_save_file: bool) -> DistroData:
 		d.released_ver = int(data.get("released_ver", 0))
 		d.released_date = int(data.get("released_date", 0))
 		d.released_bugs = int(data.get("released_bugs", 0))
+		d.ai_release_interval = int(data.get("ai_release_interval", 0))
+		d.ai_personality = str(data.get("ai_personality", ""))
 
 		var paid_arr = data.get("workers_paid_assigned", [])
 		if paid_arr is Array:

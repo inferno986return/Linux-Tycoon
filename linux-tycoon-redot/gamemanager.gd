@@ -21,6 +21,7 @@ var the_date: int = 0 # Unix timestamp in seconds
 
 var start_date: int = 0
 var has_entered_dvd_era: bool = false
+var volunteers_sacrificed: int = 0
 
 var msg_text: Array[String] = []
 var msg_date: Array[int] = []
@@ -46,6 +47,7 @@ func reset_new_game_state() -> void:
 	the_date = int(Time.get_unix_time_from_system())
 	start_date = the_date
 	has_entered_dvd_era = false
+	volunteers_sacrificed = 0
 	is_paused = false
 	is_first_run = true
 	is_first_worker_paid = true
@@ -79,14 +81,19 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("Midget", 2, "Lightweight, simple desktop environment.", true, 3, 20, 20, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("QDE", 3, "The Q Desktop Environment. Big. Slow. Lots and lots of desktop widgets.", true, 3, 10, 50, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("UCDE", 0, "The Ultra Confusing Desktop Environment. There are no icons. Only terminals.", true, 20, 1, 1, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("CinnamonToast", 2, "Warm, familiar desktop environment with a start menu right where you expect it.", true, 6, 16, 45, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("TileMaster 9000", 0, "Tiling window manager. Your mouse is now purely decorative.", true, 19, 5, 3, T.DESKTOP_ENVIRONMENT, 1))
 	# Web Browsers
 	packages_available.append(PackageData.new("FlamingRodent", 4, "A big, powerful web browser. Lots of features and lots of extensions.", true, 3, 15, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("ShmoogleShrome", 2, "Lightweight and superfast web browser.", true, 3, 10, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("Text-O-Web", 0, "A Text-only web browser that runs in the Terminal.", true, 20, 0, 1, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("BraveSirRobin", 2, "Privacy-focused browser that boldly runs away from trackers.", true, 7, 13, 85, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("BloatBrowse", 4, "Eats 8 GB of RAM just to render a grocery list, yet everyone uses it.", false, 0, 18, 240, T.WEB_BROWSER, 1))
 	# Office Suites
 	packages_available.append(PackageData.new("ReallyFreeOffice", 4, "A big, powerful office suite.", true, 5, 15, 60, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("SpAnDeX", 1, "Hard to use and complicated way to build documents.", true, 15, 2, 3, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("OkayOffice", 1, "This office suite... is pretty ok.", true, 10, 10, 40, T.OFFICE_SUITE, 1))
+	packages_available.append(PackageData.new("MegaSheet Studio", 3, "Enterprise spreadsheet and presentation powerhouse. Ships with 400 fonts.", false, 1, 17, 220, T.OFFICE_SUITE, 1))
 	# Games
 	packages_available.append(PackageData.new("PenguinZoomer", 1, "Race around and pretend that penguins are like cars.", true, 3, 8, 20, T.GAME, 1))
 	packages_available.append(PackageData.new("FragBlast4000", 2, "Fancy 3D graphics and fast paced shooting of other people.", false, 1, 15, 120, T.GAME, 1))
@@ -95,28 +102,41 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("TapYerToes", 1, "Tap your toes to the beat of very boring music.", true, 0, 1, 15, T.GAME, 1))
 	packages_available.append(PackageData.new("CityMax", 2, "Design and run a very fancy city.", false, 0, 15, 120, T.GAME, 1))
 	packages_available.append(PackageData.new("CouchTrainer", 3, "Teach a couch how to be a good couch.", true, 0, 5, 65, T.GAME, 1))
+	packages_available.append(PackageData.new("SuperPenguinKart", 1, "High-octane 3D mascot kart racing with suspiciously slippery ice tracks.", true, 8, 15, 180, T.GAME, 1))
+	packages_available.append(PackageData.new("BlockCrafter", 2, "Punch trees, stack cubes, forget what sunlight looks like.", false, 9, 19, 260, T.GAME, 1))
+	packages_available.append(PackageData.new("SpaceWizard RPG", 4, "Massive open-world fantasy epic. Definitely needs a DVD (or three).", false, 6, 20, 650, T.GAME, 1))
 	# Graphics Editing
 	packages_available.append(PackageData.new("PixelPusher", 0, "A very simple image editor.", true, 1, 2, 2, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("The Dork", 2, "Robust, powerful graphics editor.", true, 5, 12, 65, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("Pictures-In-Folders", 0, "A simple photo gallery for organizing images.", true, 0, 8, 8, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("PainterMcPaint", 1, "Good for painting. Bad for anything else.", true, 0, 3, 150, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("VectorCraft", 2, "Scalable vector graphics suite for crisp logos and endless Bezier curves.", true, 9, 11, 75, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("BlendOMatic 3D", 3, "Full 3D modeling, animation, and rendering suite. Steep learning curve included.", true, 14, 16, 380, T.GRAPHICS_EDITING, 1))
 	# Programming
 	packages_available.append(PackageData.new("LunarBlackout", 4, "A good, flexible integrated development environment.", true, 10, 4, 120, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("JustPascal", 0, "Pascal programming tools.", true, 11, 1, 40, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("Lunduke Development Kit", 0, "The most awesome programming language. Ever.", true, 15, 15, 10, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("LargeTalk", 0, "Considered to be the Grand-daddy of programming tools.", true, 20, 2, 10, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("EchsCode", 7, "This is a terrible development environment. Nobody likes this or wants to use it.", false, 0, 0, 900, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("ElectronPad", 3, "A text editor that bundles an entire web browser just to edit READMEs.", true, 4, 18, 210, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("Vimacs", 0, "Combines two rival editors so nobody knows how to exit it.", true, 20, 7, 15, T.PROGRAMMING, 1))
 	# Communication
 	packages_available.append(PackageData.new("Mailinator", 1, "Super advanced email client.", true, 0, 12, 80, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("Chatchatchat", 1, "You know. For chatting.", true, 0, 5, 50, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("Fir", 0, "Terminal-only email client. ", true, 5, 1, 1, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("IRC-o-Matic", 3, "The only IRC client that matters.", true, 4, 2, 6, T.COMMUNICATION, 1))
+	packages_available.append(PackageData.new("WhisperNet", 1, "Encrypted chat and voice app for the delightfully paranoid.", true, 11, 13, 70, T.COMMUNICATION, 1))
 	# Utility
 	packages_available.append(PackageData.new("Calculator", 0, "You do want a calculator, don't you?", true, 0, 1, 1, T.UTILITY, 1))
+	packages_available.append(PackageData.new("DiskSlicer", 0, "Graphical partition manager. Great for dual-booting or accidentally wiping drives.", true, 10, 11, 12, T.UTILITY, 1))
+	packages_available.append(PackageData.new("SysPeek", 0, "Colorful terminal process monitor that makes you look like a movie hacker.", true, 13, 12, 4, T.UTILITY, 1))
+	packages_available.append(PackageData.new("TimeVault Backup", 1, "Automated system snapshots so a bad update only ruins 5 minutes of your day.", true, 8, 14, 35, T.UTILITY, 1))
 	# Multimedia
 	packages_available.append(PackageData.new("Video Player Thing", 1, "Plays videos. Sometimes. Then it crashes.", true, 0, 1, 10, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("vidCastGrabber", 1, "Downloads and plays video podcasts.", true, 0, 3, 55, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("emTeeVee", 2, "Automatically generates music videos.", false, 0, 2, 120, T.MULTIMEDIA, 1))
+	packages_available.append(PackageData.new("StreamCaster Pro", 2, "Live video broadcasting and screen recording studio for Linux streamers.", true, 9, 17, 160, T.MULTIMEDIA, 1))
+	packages_available.append(PackageData.new("CinemaCut Studio", 3, "Non-linear video editor with Hollywood effects and dramatic render times.", true, 7, 15, 420, T.MULTIMEDIA, 1))
 
 func build_initial_distro_list() -> void:
 	other_distros.clear()
@@ -160,6 +180,34 @@ func build_initial_distro_list() -> void:
 		d.released_date = the_date
 		d.load_in_packages_from_list(item[3])
 		other_distros.append(d)
+	_init_rival_ai(true)
+
+func _init_rival_ai(stagger_dates: bool = false) -> void:
+	for d in other_distros:
+		if d.ai_personality.is_empty():
+			var nerd := d.get_distro_nerd_cred()
+			var pop := d.get_distro_package_popularity()
+			var sz := d.get_distro_size_in_mb()
+			var games := d.get_package_count_by_type(PackageData.SoftwareType.GAME)
+			if nerd >= pop + 10:
+				d.ai_personality = "nerd"
+			elif games >= 2:
+				d.ai_personality = "gaming"
+			elif sz > 0 and sz <= 140:
+				d.ai_personality = "minimalist"
+			elif pop >= 45:
+				d.ai_personality = "mainstream"
+			else:
+				d.ai_personality = "balanced"
+		if d.ai_release_interval <= 0:
+			match d.ai_personality:
+				"nerd": d.ai_release_interval = randi_range(95, 145)
+				"gaming": d.ai_release_interval = randi_range(115, 165)
+				"mainstream": d.ai_release_interval = randi_range(150, 200)
+				"minimalist": d.ai_release_interval = randi_range(140, 210)
+				_: d.ai_release_interval = randi_range(120, 195)
+			if stagger_dates and d.packages_included.size() > 0:
+				d.released_date = the_date - randi_range(10, d.ai_release_interval - 10) * 86400
 
 func get_distro(i: int) -> DistroData:
 	return my_distro if i == -1 else other_distros[i]
@@ -217,9 +265,136 @@ func increment_by_a_day() -> void:
 	new_day_new_workers()
 	new_day_new_bugs()
 	new_day_new_productivity()
+	_update_rival_ai()
 	random_event()
 
 	stats_updated.emit()
+
+func _get_rival_rank(d: DistroData) -> int:
+	var rank := 1
+	if my_distro != null and my_distro.users > d.users:
+		rank += 1
+	for other in other_distros:
+		if other != d and other.users > d.users:
+			rank += 1
+	return rank
+
+func _pick_active_rival() -> DistroData:
+	var active: Array[DistroData] = []
+	for d in other_distros:
+		if d.packages_included.size() > 0 and d.users > 0:
+			active.append(d)
+	if active.is_empty():
+		return null
+	return active.pick_random()
+
+func _score_package_for_rival(d: DistroData, p: PackageData) -> float:
+	if p.is_abandoned:
+		return -50.0
+	var score := float(p.popularity) * 1.4 + float(p.nerd_cred) * 1.0 - float(p.bugs) * 3.5 - float(p.size_in_mb) * 0.03
+	match d.ai_personality:
+		"nerd":
+			score += float(p.nerd_cred) * 1.8 - (18.0 if not p.is_open_source else 0.0)
+		"mainstream":
+			score += float(p.popularity) * 1.6
+		"minimalist":
+			score -= float(p.size_in_mb) * 0.14
+			if p.size_in_mb <= 50:
+				score += 12.0
+		"gaming":
+			if p.type_of_software == PackageData.SoftwareType.GAME or p.type_of_software == PackageData.SoftwareType.MULTIMEDIA:
+				score += 22.0
+	# Bonus if the distro is missing a core software category
+	var T := PackageData.SoftwareType
+	if p.type_of_software in [T.DESKTOP_ENVIRONMENT, T.WEB_BROWSER, T.OFFICE_SUITE, T.GAME, T.UTILITY]:
+		if d.get_package_count_by_type(p.type_of_software) == 0:
+			score += 25.0
+	return score
+
+func _update_rival_ai() -> void:
+	if packages_available.is_empty() or my_distro == null or my_distro.released_ver <= 0:
+		return
+	for d in other_distros:
+		if d.packages_included.is_empty() or d.users <= 0:
+			continue
+		if d.ai_release_interval <= 0:
+			_init_rival_ai(false)
+		# Modest background bug maintenance scaled by distro size
+		if d.users >= 1000:
+			var fix_chance := clampi(180 - int(log(float(d.users)) * 12.0), 40, 140)
+			if randi_range(1, fix_chance) == 1:
+				var buggy_idxs: Array[int] = []
+				for pkg_idx in d.packages_included:
+					if packages_available[pkg_idx].bugs > 0:
+						buggy_idxs.append(pkg_idx)
+				if not buggy_idxs.is_empty():
+					packages_available[buggy_idxs.pick_random()].remove_a_bug()
+		# Periodic release & lineup adaptation
+		if d.get_distro_age_in_days() >= d.ai_release_interval:
+			_rival_release_and_adapt(d)
+
+func _rival_release_and_adapt(d: DistroData) -> void:
+	var added_name := ""
+	var dropped_name := ""
+	var size_budget := max_media_mb if d.ai_personality != "minimalist" else mini(max_media_mb, 350 if not has_entered_dvd_era else 900)
+
+	# 1. Drop abandoned, overly buggy, or oversize packages
+	var worst_idx := -1
+	var worst_score := 999999.0
+	for pkg_idx in d.packages_included:
+		var p := packages_available[pkg_idx]
+		var s := _score_package_for_rival(d, p)
+		var over_limit := d.get_distro_size_in_mb() > size_budget
+		if p.is_abandoned or p.bugs >= 8 or (over_limit and p.size_in_mb >= 50):
+			if s < worst_score:
+				worst_score = s
+				worst_idx = pkg_idx
+	if worst_idx != -1 and d.packages_included.size() > 3:
+		dropped_name = packages_available[worst_idx].name
+		d.remove_package_from_distro(worst_idx)
+
+	# 2. Add 1-2 fitting packages (more aggressive when DVD era opens huge headroom)
+	var adds_to_try := 2 if (has_entered_dvd_era and d.get_distro_size_in_mb() < int(size_budget * 0.65)) else 1
+	var max_pkgs := 16 if has_entered_dvd_era else 11
+	if d.ai_personality == "minimalist":
+		max_pkgs = 10 if has_entered_dvd_era else 8
+	for _attempt in range(adds_to_try):
+		if d.packages_included.size() >= max_pkgs:
+			break
+		var cur_size := d.get_distro_size_in_mb()
+		var best_candidates: Array[Dictionary] = []
+		for i in range(packages_available.size()):
+			if d.is_package_in_distro(i):
+				continue
+			var p := packages_available[i]
+			if cur_size + p.size_in_mb > size_budget:
+				continue
+			var sc := _score_package_for_rival(d, p)
+			if sc > 5.0:
+				best_candidates.append({"idx": i, "score": sc})
+		if best_candidates.is_empty():
+			break
+		best_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+		var top_n := mini(3, best_candidates.size())
+		var chosen_idx: int = best_candidates[randi_range(0, top_n - 1)]["idx"]
+		d.add_package_to_distro(chosen_idx)
+		if added_name.is_empty():
+			added_name = packages_available[chosen_idx].name
+
+	# 3. Ship the new release
+	d.hype += 5
+	d.release_new_version()
+	# Slight cadence jitter for next cycle
+	d.ai_release_interval = clampi(d.ai_release_interval + randi_range(-15, 15), 90, 230)
+
+	# Announce notable releases from Top 10 rivals so the market feels alive
+	if _get_rival_rank(d) <= 10:
+		if not added_name.is_empty() and not dropped_name.is_empty():
+			show_message("%s shipped version %d.0 — dropped %s and added %s!" % [d.name, d.released_ver, dropped_name, added_name])
+		elif not added_name.is_empty():
+			show_message("%s released version %d.0 featuring %s!" % [d.name, d.released_ver, added_name])
+		elif not dropped_name.is_empty():
+			show_message("%s released version %d.0 and trimmed %s from its ISO." % [d.name, d.released_ver, dropped_name])
 
 func _get_my_rank() -> int:
 	if my_distro == null:
@@ -232,7 +407,8 @@ func _get_my_rank() -> int:
 
 func new_day_new_bugs() -> void:
 	for pkg in packages_available:
-		if randi_range(0, 150) == 1:
+		var roll_max := 50 if pkg.is_abandoned else 150
+		if randi_range(0, roll_max) == 1:
 			pkg.bugs += 1
 
 func new_day_new_productivity() -> void:
@@ -249,12 +425,17 @@ func new_day_new_productivity() -> void:
 				packages_available[i].remove_a_bug()
 
 func new_day_new_workers() -> void:
-	# --- PAID WORKERS ---
-	var target_paid := roundi(float(my_distro.users) / 1000.0)
+	# --- PAID WORKERS (diminishing returns past 5 workers) ---
+	var target_paid := 0
+	if my_distro.users >= 5000:
+		target_paid = 5 + roundi(4.0 * log(1.0 + float(my_distro.users - 5000) / 3000.0))
+	else:
+		target_paid = roundi(float(my_distro.users) / 1000.0)
 	if my_distro.workers_paid < target_paid:
-		if randi_range(0, 150) == 1:
+		var paid_roll := 150 + my_distro.workers_paid * 12
+		if randi_range(0, paid_roll) == 1:
 			var shortfall := target_paid - my_distro.workers_paid
-			var hired_amount := randi_range(1, mini(shortfall, 5))
+			var hired_amount := randi_range(1, mini(shortfall, 3))
 			my_distro.workers_paid += hired_amount
 			
 			if is_first_worker_paid:
@@ -271,12 +452,19 @@ func new_day_new_workers() -> void:
 				]
 				show_message(paid_msgs.pick_random() % [hired_amount, s])
 
-	# --- VOLUNTEERS ---
-	var target_vol := roundi(float(my_distro.users) / 20.0)
+	# --- VOLUNTEERS (diminishing returns + negative-log sacrifice slowdown) ---
+	var target_vol := 0
+	if my_distro.users >= 400:
+		target_vol = 20 + roundi(14.0 * log(1.0 + float(my_distro.users - 400) / 250.0))
+	else:
+		target_vol = roundi(float(my_distro.users) / 20.0)
 	if my_distro.workers_volunteers < target_vol:
-		if randi_range(0, 50) == 1:
+		var sac_penalty := roundi(25.0 * log(1.0 + float(volunteers_sacrificed)))
+		var vol_roll := 50 + my_distro.workers_volunteers * 2 + sac_penalty
+		if randi_range(0, vol_roll) == 1:
 			var shortfall := target_vol - my_distro.workers_volunteers
-			var hired_amount := randi_range(1, mini(shortfall, 15)) 
+			var max_batch := 8 if my_distro.workers_volunteers < 25 else 4
+			var hired_amount := randi_range(1, mini(shortfall, max_batch))
 			my_distro.workers_volunteers += hired_amount
 			
 			if is_first_worker_volunteer:
@@ -311,40 +499,60 @@ func new_day_new_users() -> void:
 	# Nerd Cred
 	my_distro.new_user_change += int(for_nerd_cred * (my_distro.get_distro_nerd_cred_percentage() * 10.0))
 	for d in other_distros:
-		d.new_user_change += int(for_nerd_cred * (d.get_distro_nerd_cred_percentage() * 10.0))
+		if not d.packages_included.is_empty():
+			d.new_user_change += int(for_nerd_cred * (d.get_distro_nerd_cred_percentage() * 10.0))
 
 	# Package Popularity
 	my_distro.new_user_change += int(for_popularity * (my_distro.get_distro_package_popularity_percentage() * 10.0))
 	for d in other_distros:
-		d.new_user_change += int(for_popularity * (d.get_distro_package_popularity_percentage() * 10.0))
+		if not d.packages_included.is_empty():
+			d.new_user_change += int(for_popularity * (d.get_distro_package_popularity_percentage() * 10.0))
 
 	# Size
 	my_distro.new_user_change -= int((for_size * my_distro.get_distro_size_in_mb_percentage()) * 3.0)
 	for d in other_distros:
-		d.new_user_change -= int((for_size * d.get_distro_size_in_mb_percentage()) * 3.0)
+		if not d.packages_included.is_empty():
+			d.new_user_change -= int((for_size * d.get_distro_size_in_mb_percentage()) * 3.0)
 
-	# Bigger than media limit penalty (700MB CD by default)
+	# Bigger than media limit penalty (700MB CD by default, 4700MB in DVD era)
 	if my_distro.get_distro_size_in_mb() > max_media_mb:
 		my_distro.new_user_change -= int(my_distro.users / 100.0)
 		trigger_milestone("media_size_warn", "The ISO for %s is over %d MB! It will no longer fit on standard media. Some users with older hardware might look elsewhere." % [my_distro.name, max_media_mb])
+	for d in other_distros:
+		if d.get_distro_size_in_mb() > max_media_mb:
+			d.new_user_change -= int(d.users / 100.0)
+
+	# Stale release penalty past 180 days (progressive user bleed + hype erosion)
+	if my_distro.released_ver > 0:
+		var age := my_distro.get_distro_age_in_days()
+		if age > 180:
+			var overdue := age - 180
+			var bleed_pct := minf(0.015, float(overdue) / 18000.0)
+			my_distro.new_user_change -= maxi(5, int(float(my_distro.users) * bleed_pct))
+			if overdue % 15 == 1:
+				my_distro.hype -= 3
+			trigger_milestone("stale_release_warn", "It's been over 180 days since your last release of %s! Users are bleeding away to fresher distros—ship a new version soon!" % my_distro.name)
 
 	# Bug Count
 	my_distro.new_user_change -= int(for_bug_count * my_distro.get_distro_bug_percentage())
 	for d in other_distros:
-		d.new_user_change -= int(for_bug_count * d.get_distro_bug_percentage())
+		if not d.packages_included.is_empty():
+			d.new_user_change -= int(for_bug_count * d.get_distro_bug_percentage())
 
 	# Hype
 	my_distro.new_user_change += my_distro.hype * 2
 	for d in other_distros:
-		d.new_user_change += d.hype * 2
+		if not d.packages_included.is_empty():
+			d.new_user_change += d.hype * 2
 
-	# Random fluctuation
-	my_distro.new_user_change += randi_range(-10, 15)
+	# Balanced random fluctuation (empty 0-package distros do not gain phantom users)
+	my_distro.new_user_change += randi_range(-12, 12)
 	for d in other_distros:
-		d.new_user_change += randi_range(-15, 10)
+		if not d.packages_included.is_empty():
+			d.new_user_change += randi_range(-12, 12)
 
 	# Clamp ranges
-	my_distro.new_user_change = clampi(my_distro.new_user_change, -225, 275)
+	my_distro.new_user_change = clampi(my_distro.new_user_change, -255, 265)
 	for d in other_distros:
 		d.new_user_change = clampi(d.new_user_change, -255, 255)
 
@@ -357,22 +565,27 @@ func random_event() -> void:
 	if my_distro.released_ver <= 0:
 		return
 
-	# Roll 1: Encounter check (~7.6% daily chance, matching vanilla v1.1.2)
-	if randi_range(1, 13) != 1:
+	# Roll 1: Encounter check (~8.3% daily chance for a lively 75-event deck)
+	if randi_range(1, 12) != 1:
 		return
 
-	# Roll 2: Draw 1 of all 60 events
-	var the_event := randi_range(1, 60)
+	# Roll 2: Draw 1 of all 75 events
+	var the_event := randi_range(1, 75)
 
 	if packages_available.is_empty():
 		return
 
-	var the_dist := randi_range(-1, other_distros.size() - 1)
-	if randi_range(1, 5) == 2:
-		the_dist = -1
+	var active_rivals: Array[DistroData] = []
+	for d in other_distros:
+		if d.packages_included.size() > 0:
+			active_rivals.append(d)
+
+	var target: DistroData = my_distro
+	if not active_rivals.is_empty() and randi_range(1, 5) != 2:
+		target = active_rivals.pick_random()
+	var rival_target: DistroData = _pick_active_rival()
 
 	var the_pack := randi_range(0, packages_available.size() - 1)
-	var target := get_distro(the_dist)
 	var pkg := packages_available[the_pack]
 	var T := PackageData.SoftwareType
 
@@ -512,38 +725,38 @@ func random_event() -> void:
 				var lost := maxi(1, roundi(float(target.users) * 0.01))
 				target.users = maxi(0, target.users - lost)
 				target.hype -= 15
-				show_message("PR Disaster! A prominent %s maintainer posted something defamatory on social media. The backlash cost them %d users (1%%)!" % [target.name, lost])
+				show_message("[CHANCE] PR Disaster! A prominent %s maintainer posted something defamatory on social media. The backlash cost them %d users (1%%)!" % [target.name, lost])
 		35: # Community Chest (Good): Viral Video (+1% users, +20 hype)
 			if target.released_ver > 0:
 				var gained := maxi(50, roundi(float(target.users) * 0.01))
 				target.users += gained
 				target.hype += 20
-				show_message("A YouTuber's 'Why I Switched to %s' video just went viral! (+%d users, +20 hype)" % [target.name, gained])
+				show_message("[COMMUNITY CHEST] A YouTuber's 'Why I Switched to %s' video just went viral! (+%d users, +20 hype)" % [target.name, gained])
 		36: # Community Chest (Good): Weekend Bug-Squash-a-Thon
 			if pkg.bugs > 0:
 				var fixed := mini(pkg.bugs, 3)
 				pkg.bugs -= fixed
-				show_message("Volunteers hosted a weekend Bug-Squash-a-Thon for %s and squashed %d bugs!" % [pkg.name, fixed])
+				show_message("[COMMUNITY CHEST] Volunteers hosted a weekend Bug-Squash-a-Thon for %s and squashed %d bugs!" % [pkg.name, fixed])
 		37: # Chance: Patent Troll Lawsuit
 			if my_distro.released_ver > 0:
 				if my_distro.get_distro_worker_available_paid() > 0:
 					my_distro.workers_paid -= 1
-					show_message("A patent troll sued %s over 'clicking a button with a mouse.' Legal fees forced you to lay off 1 paid worker." % my_distro.name)
+					show_message("[CHANCE] A patent troll sued %s over 'clicking a button with a mouse.' Legal fees forced you to lay off 1 paid worker." % my_distro.name)
 				else:
 					my_distro.hype -= 15
-					show_message("A patent troll threatened to sue %s. The community rallied, but the drama cost you 15 hype." % my_distro.name)
+					show_message("[CHANCE] A patent troll threatened to sue %s. The community rallied, but the drama cost you 15 hype." % my_distro.name)
 		38: # Community Chest (Good): University Adoption
 			if target.released_ver > 0:
 				target.users += 400
 				target.hype += 10
-				show_message("A major university's Computer Science department just standardized on %s for all lab machines! (+400 users)" % target.name)
+				show_message("[COMMUNITY CHEST] A major university's Computer Science department just standardized on %s for all lab machines! (+400 users)" % target.name)
 		39: # Chance (Bad): Rogue Maintainer Push
 			pkg.bugs += 5
-			show_message("A rogue maintainer pushed an untested Friday-afternoon commit to %s. (+5 bugs)" % pkg.name)
+			show_message("[CHANCE] A rogue maintainer pushed an untested Friday-afternoon commit to %s. (+5 bugs)" % pkg.name)
 		40: # Community Chest (Good): Hackathon Volunteer Surge
 			if my_distro.released_ver > 0:
 				my_distro.workers_volunteers += 3
-				show_message("A local Linux User Group hosted an install-fest for %s. 3 new volunteers signed up to help!" % my_distro.name)
+				show_message("[COMMUNITY CHEST] A local Linux User Group hosted an install-fest for %s. 3 new volunteers signed up to help!" % my_distro.name)
 		41: # The Great Windews Outage (CrowdStrike nod)
 			new_linux_users_daily += 25
 			if my_distro.released_ver > 0:
@@ -631,12 +844,126 @@ func random_event() -> void:
 			if my_distro.released_ver > 0:
 				my_distro.workers_paid += 1
 				my_distro.hype += 10
-				show_message("A friendly tech company just became a Platinum Sponsor of %s and funded 1 new paid worker! (+1 paid worker, +10 hype)" % my_distro.name)
+				show_message("[COMMUNITY CHEST] A friendly tech company just became a Platinum Sponsor of %s and funded 1 new paid worker! (+1 paid worker, +10 hype)" % my_distro.name)
 		60: # Meme Distro Spike
 			if target.released_ver > 0:
 				target.users += 300
 				target.hype += 10
-				show_message("A hilarious meme about %s hit the front page of the internet. People are installing it 'ironically'—and actually liking it! (+300 users, +10 hype)" % target.name)
+				show_message("[CHANCE] A hilarious meme about %s hit the front page of the internet. People are installing it 'ironically'—and actually liking it! (+300 users, +10 hype)" % target.name)
+		# --- EXPANDED 75-EVENT DECK: PACKAGE LIFECYCLE, MONOPOLY CARDS & RIVAL SHAKEUPS ---
+		61: # Chance: Package Goes Closed-Source
+			var os_pkgs: Array[PackageData] = []
+			for p in packages_available:
+				if p.is_open_source:
+					os_pkgs.append(p)
+			if not os_pkgs.is_empty():
+				var p: PackageData = os_pkgs.pick_random()
+				p.is_open_source = false
+				p.nerd_cred = maxi(0, p.nerd_cred - 5)
+				p.popularity += 2
+				show_message("[CHANCE] Corporate buyout! %s has been relicensed as closed-source proprietary software! Nerds are furious. (-5 Nerd Cred, +2 Popularity)" % p.name)
+		62: # Community Chest: Package Goes Open-Source
+			var closed_pkgs: Array[PackageData] = []
+			for p in packages_available:
+				if not p.is_open_source:
+					closed_pkgs.append(p)
+			if not closed_pkgs.is_empty():
+				var p: PackageData = closed_pkgs.pick_random()
+				p.is_open_source = true
+				p.nerd_cred += 6
+				p.popularity += 2
+				show_message("[COMMUNITY CHEST] Victory for FOSS! The developers of %s just open-sourced the entire codebase under the GPL! (+6 Nerd Cred, +2 Popularity)" % p.name)
+		63: # Chance: Package Abandoned Upstream
+			var active_pkgs: Array[PackageData] = []
+			for p in packages_available:
+				if not p.is_abandoned:
+					active_pkgs.append(p)
+			if not active_pkgs.is_empty():
+				var p: PackageData = active_pkgs.pick_random()
+				p.is_abandoned = true
+				p.bugs += 4
+				show_message("[CHANCE] Maintainer burnout! %s has been officially abandoned upstream. Bugs will pile up faster unless someone forks it! (+4 bugs)" % p.name)
+		64: # Community Chest: Community Fork Revives Package
+			var ab_pkgs: Array[PackageData] = []
+			for p in packages_available:
+				if p.is_abandoned:
+					ab_pkgs.append(p)
+			var revived: PackageData = ab_pkgs.pick_random() if not ab_pkgs.is_empty() else pkg
+			revived.is_abandoned = false
+			revived.bugs = maxi(0, revived.bugs - 4)
+			revived.nerd_cred += 3
+			revived.version += 1
+			show_message("[COMMUNITY CHEST] Open-source to the rescue! A passionate community fork revived %s v%d.0 and squashed bugs! (-4 bugs, +3 Nerd Cred)" % [revived.name, revived.version])
+		65: # Chance (Positive Rival): Enterprise Support Deal
+			if rival_target != null:
+				rival_target.users += 800
+				rival_target.hype += 25
+				show_message("[CHANCE] Big break for the competition! %s signed a massive enterprise support contract! (+800 users, +25 hype)" % rival_target.name)
+		66: # Chance (Positive Rival): Killer Gaming Stack
+			if rival_target != null:
+				rival_target.users += 600
+				rival_target.hype += 20
+				show_message("[CHANCE] %s just shipped a buttery-smooth gaming stack out of the box! PC gamers are switching in droves. (+600 users, +20 hype)" % rival_target.name)
+		67: # Chance (Positive Rival): Distro of the Year
+			if rival_target != null:
+				var gained := maxi(350, roundi(float(rival_target.users) * 0.015))
+				rival_target.users += gained
+				rival_target.hype += 25
+				show_message("[CHANCE] %s swept the annual Linux Community Awards and won Distro of the Year! (+%d users, +25 hype)" % [rival_target.name, gained])
+		68: # Community Chest: FOSS Foundation Micro-Grant
+			if my_distro.released_ver > 0:
+				my_distro.workers_paid += 1
+				my_distro.hype += 20
+				show_message("[COMMUNITY CHEST] You won a Free Software Foundation micro-grant! Funded 1 paid worker and boosted %s's reputation! (+1 paid worker, +20 hype)" % my_distro.name)
+		69: # Community Chest: Mirror Error in Your Favor
+			if my_distro.released_ver > 0:
+				my_distro.users += 350
+				my_distro.hype += 15
+				show_message("[COMMUNITY CHEST] Mirror error in your favor! A generous CDN sponsor upgraded %s's download servers for free. (+350 users, +15 hype)" % my_distro.name)
+		70: # Chance (Positive Rival): Big Tech Backing
+			if rival_target != null:
+				rival_target.users += 500
+				rival_target.hype += 20
+				for pkg_idx in rival_target.packages_included:
+					if packages_available[pkg_idx].bugs > 0:
+						packages_available[pkg_idx].bugs = maxi(0, packages_available[pkg_idx].bugs - 2)
+						break
+				show_message("[CHANCE] A deep-pocketed tech giant backed %s with full-time engineers! (+500 users, +20 hype)" % rival_target.name)
+		71: # Chance: Go Directly to Bug Jail
+			var jail_pkg := pkg
+			if not my_distro.packages_included.is_empty():
+				jail_pkg = packages_available[my_distro.packages_included.pick_random()]
+			jail_pkg.bugs += 5
+			my_distro.hype -= 10
+			show_message("[CHANCE] Go directly to Bug Jail—do not pass Go! A gnarly regression hit %s. (+5 bugs, -10 hype)" % jail_pkg.name)
+		72: # Community Chest: Second Prize in a Desktop Beauty Contest
+			if my_distro.released_ver > 0:
+				my_distro.users += 200
+				my_distro.hype += 15
+				show_message("[COMMUNITY CHEST] You won second prize in an r/unixporn desktop beauty contest! People love %s's default theme. (+200 users, +15 hype)" % my_distro.name)
+		73: # Chance: Rival Telemetry Backlash
+			if rival_target != null and rival_target.users > 0:
+				var lost := maxi(200, roundi(float(rival_target.users) * 0.02))
+				rival_target.users = maxi(0, rival_target.users - lost)
+				rival_target.hype -= 20
+				new_linux_users_daily += 10
+				show_message("[CHANCE] %s quietly enabled opt-out telemetry. Privacy advocates are fleeing to competing distros! (-%d users for %s)" % [rival_target.name, lost, rival_target.name])
+		74: # Chance (Positive Rival): Viral Handheld Port
+			if rival_target != null:
+				rival_target.users += 700
+				rival_target.hype += 20
+				show_message("[CHANCE] Gamers ported %s to a popular Linux gaming handheld and it runs like a dream! (+700 users, +20 hype)" % rival_target.name)
+		75: # Community Chest: Independent Security Audit
+			if my_distro.released_ver > 0:
+				if my_distro.get_distro_bugs() <= 10:
+					my_distro.users += 400
+					my_distro.hype += 20
+					show_message("[COMMUNITY CHEST] An independent security firm audited %s and gave it glowing marks! (+400 users, +20 hype)" % my_distro.name)
+				else:
+					my_distro.hype += 10
+					if not my_distro.packages_included.is_empty():
+						packages_available[my_distro.packages_included.pick_random()].remove_a_bug()
+					show_message("[COMMUNITY CHEST] Security researchers audited %s and submitted a clean patch! (+10 hype, -1 bug)" % my_distro.name)
 
 func show_message(the_msg: String) -> void:
 	msg_text.append(the_msg)
@@ -693,7 +1020,8 @@ func generate_save_json() -> String:
 			"daily_users": new_linux_users_daily,
 			"max_media_mb": max_media_mb,
 			"start_date": start_date,
-			"has_entered_dvd_era": has_entered_dvd_era
+			"has_entered_dvd_era": has_entered_dvd_era,
+			"volunteers_sacrificed": volunteers_sacrificed
 		},
 		"packages": pkgs,
 		"distros": distros,
@@ -734,6 +1062,8 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 			max_media_mb = maxi(1, int(rules["max_media_mb"]))
 		if rules.has("has_entered_dvd_era"):
 			has_entered_dvd_era = bool(rules["has_entered_dvd_era"])
+		if rules.has("volunteers_sacrificed"):
+			volunteers_sacrificed = maxi(0, int(rules["volunteers_sacrificed"]))
 		if rules.has("start_date"):
 			var sd = rules["start_date"]
 			var parsed_start := int(Time.get_unix_time_from_datetime_string(sd)) if sd is String else int(sd)
@@ -779,6 +1109,7 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 				msg_text.append(str(ev.get("message", "")))
 				msg_date.append(int(ev.get("date", the_date)))
 
+	_init_rival_ai(not is_save_file)
 	_sync_loaded_state_flags()
 	stats_updated.emit()
 	return true
@@ -880,6 +1211,7 @@ func load_xml_string(xml_content: String, is_save_file: bool, fallback_name: Str
 		push_warning("Linux Tycoon: XML file was missing required packages or player distro.")
 		return false
 
+	_init_rival_ai(not is_save_file)
 	_sync_loaded_state_flags()
 	stats_updated.emit()
 	return true
