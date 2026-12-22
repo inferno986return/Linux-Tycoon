@@ -507,6 +507,8 @@ func _set_game_speed(spd: int) -> void:
 		GameManager.is_paused = true
 		if btn_pause != null:
 			btn_pause.icon = tex_play
+		if btn_speed != null:
+			btn_speed.disabled = true
 		_refresh_hotkey_tooltips()
 		_update_speed_indicator()
 	else:
@@ -518,6 +520,8 @@ func _set_game_speed(spd: int) -> void:
 			day_timer.start()
 		if btn_pause != null:
 			btn_pause.icon = tex_pause
+		if btn_speed != null:
+			btn_speed.disabled = false
 		_refresh_hotkey_tooltips()
 		_update_speed_indicator()
 
@@ -3226,7 +3230,7 @@ func unpause_game() -> void:
 		btn_pause.disabled = false
 		btn_pause.visible = true
 	if btn_speed != null:
-		btn_speed.disabled = false
+		btn_speed.disabled = GameManager.is_paused
 		btn_speed.visible = true
 	if btn_save_as_top != null:
 		btn_save_as_top.disabled = false
@@ -3239,6 +3243,8 @@ func _on_btn_pause_pressed() -> void:
 		btn_pause.icon = tex_play
 	else:
 		btn_pause.icon = tex_pause
+	if btn_speed != null:
+		btn_speed.disabled = GameManager.is_paused
 	_refresh_hotkey_tooltips()
 	_update_speed_indicator()
 

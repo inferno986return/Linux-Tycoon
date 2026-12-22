@@ -3,6 +3,8 @@ https://fonts.google.com/icons?icon.query=user&icon.size=18&icon.color=%23e3e3e3
 
 https://www.omgubuntu.co.uk/2012/04/online-gameplay-coming-to-linux-tycoon https://archive.ph/Ki8aE
 
+I need to replace all the icons with 48px so that the UI looks nice at 1080p and higher.
+
 ## Short-term
 
 These are things I want to achieve before this game hits v1.0 and I am confident to annouce the game formally to the general public:

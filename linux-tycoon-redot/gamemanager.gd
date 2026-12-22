@@ -21,6 +21,7 @@ var the_date: int = 0 # Unix timestamp in seconds
 
 var start_date: int = 0
 var has_entered_dvd_era: bool = false
+var has_entered_usb_era: bool = false
 var volunteers_sacrificed: int = 0
 
 var msg_text: Array[String] = []
@@ -47,6 +48,7 @@ func reset_new_game_state() -> void:
 	the_date = int(Time.get_unix_time_from_system())
 	start_date = the_date
 	has_entered_dvd_era = false
+	has_entered_usb_era = false
 	volunteers_sacrificed = 0
 	is_paused = false
 	is_first_run = true
@@ -83,17 +85,26 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("UCDE", 0, "The Ultra Confusing Desktop Environment. There are no icons. Only terminals.", true, 20, 1, 1, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("CinnamonToast", 2, "Warm, familiar desktop environment with a start menu right where you expect it.", true, 6, 16, 45, T.DESKTOP_ENVIRONMENT, 1))
 	packages_available.append(PackageData.new("TileMaster 9000", 0, "Tiling window manager. Your mouse is now purely decorative.", true, 19, 5, 3, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("Retro95 DE", 1, "Looks suspiciously like a 1995 desktop. Nostalgic gray bevels everywhere.", true, 8, 14, 35, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("CosmicShell", 3, "Brand-new desktop rewritten from scratch in a memory-safe language. Shiny and occasionally spicy.", true, 13, 15, 140, T.DESKTOP_ENVIRONMENT, 1))
+	packages_available.append(PackageData.new("WobblyWindowz", 4, "3D spinning desktop cubes and flaming windows. Mandatory for 2007 YouTube videos.", true, 7, 16, 220, T.DESKTOP_ENVIRONMENT, 1))
 	# Web Browsers
 	packages_available.append(PackageData.new("FlamingRodent", 4, "A big, powerful web browser. Lots of features and lots of extensions.", true, 3, 15, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("ShmoogleShrome", 2, "Lightweight and superfast web browser.", true, 3, 10, 10, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("Text-O-Web", 0, "A Text-only web browser that runs in the Terminal.", true, 20, 0, 1, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("BraveSirRobin", 2, "Privacy-focused browser that boldly runs away from trackers.", true, 7, 13, 85, T.WEB_BROWSER, 1))
 	packages_available.append(PackageData.new("BloatBrowse", 4, "Eats 8 GB of RAM just to render a grocery list, yet everyone uses it.", false, 0, 18, 240, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("OnionPeeler", 1, "Routes your traffic through seventeen countries so nobody knows you're googling pizza recipes.", true, 17, 8, 95, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("SeaOtter Suite", 2, "Web browser, email client, IRC, and HTML editor bolted together like it's 1999.", true, 12, 6, 65, T.WEB_BROWSER, 1))
+	packages_available.append(PackageData.new("Vivaldissimo", 2, "A browser with 1,400 tab-tiling settings and a built-in kitchen sink.", false, 6, 12, 190, T.WEB_BROWSER, 1))
 	# Office Suites
 	packages_available.append(PackageData.new("ReallyFreeOffice", 4, "A big, powerful office suite.", true, 5, 15, 60, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("SpAnDeX", 1, "Hard to use and complicated way to build documents.", true, 15, 2, 3, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("OkayOffice", 1, "This office suite... is pretty ok.", true, 10, 10, 40, T.OFFICE_SUITE, 1))
 	packages_available.append(PackageData.new("MegaSheet Studio", 3, "Enterprise spreadsheet and presentation powerhouse. Ships with 400 fonts.", false, 1, 17, 220, T.OFFICE_SUITE, 1))
+	packages_available.append(PackageData.new("MarkDowner", 0, "Plain-text note and document writer. Real nerds don't need ribbons.", true, 16, 11, 8, T.OFFICE_SUITE, 1))
+	packages_available.append(PackageData.new("OnlySheets", 2, "Pixel-perfect compatibility with corporate spreadsheets, at the cost of a chunky installer.", true, 5, 15, 310, T.OFFICE_SUITE, 1))
+	packages_available.append(PackageData.new("PublishMaster", 3, "Desktop publishing suite for laying out zines, flyers, and 400-page Linux manuals.", true, 7, 9, 280, T.OFFICE_SUITE, 1))
 	# Games
 	packages_available.append(PackageData.new("PenguinZoomer", 1, "Race around and pretend that penguins are like cars.", true, 3, 8, 20, T.GAME, 1))
 	packages_available.append(PackageData.new("FragBlast4000", 2, "Fancy 3D graphics and fast paced shooting of other people.", false, 1, 15, 120, T.GAME, 1))
@@ -105,6 +116,11 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("SuperPenguinKart", 1, "High-octane 3D mascot kart racing with suspiciously slippery ice tracks.", true, 8, 15, 180, T.GAME, 1))
 	packages_available.append(PackageData.new("BlockCrafter", 2, "Punch trees, stack cubes, forget what sunlight looks like.", false, 9, 19, 260, T.GAME, 1))
 	packages_available.append(PackageData.new("SpaceWizard RPG", 4, "Massive open-world fantasy epic. Definitely needs a DVD (or three).", false, 6, 20, 650, T.GAME, 1))
+	packages_available.append(PackageData.new("TransportTycoonix", 1, "Build an absurdly complex train network and accidentally lose an entire weekend.", true, 14, 15, 45, T.GAME, 1))
+	packages_available.append(PackageData.new("AncientEmpires 0AD", 3, "Gorgeous historical real-time strategy game of ancient warfare.", true, 11, 13, 520, T.GAME, 1))
+	packages_available.append(PackageData.new("VaporGameLauncher", 2, "Digital game store with a magical translation layer that runs Windews games on Linux.", false, 5, 20, 450, T.GAME, 1))
+	packages_available.append(PackageData.new("CyberPenguin 2099", 5, "Neon-drenched open-world RPG. Requires an 8 GB USB drive and a fire extinguisher.", false, 4, 19, 1100, T.GAME, 1))
+	packages_available.append(PackageData.new("RoguelikeASCII", 0, "You are an '@' fighting a 'D' in a dungeon. Somehow the deepest game ever made.", true, 20, 6, 2, T.GAME, 1))
 	# Graphics Editing
 	packages_available.append(PackageData.new("PixelPusher", 0, "A very simple image editor.", true, 1, 2, 2, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("The Dork", 2, "Robust, powerful graphics editor.", true, 5, 12, 65, T.GRAPHICS_EDITING, 1))
@@ -112,6 +128,9 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("PainterMcPaint", 1, "Good for painting. Bad for anything else.", true, 0, 3, 150, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("VectorCraft", 2, "Scalable vector graphics suite for crisp logos and endless Bezier curves.", true, 9, 11, 75, T.GRAPHICS_EDITING, 1))
 	packages_available.append(PackageData.new("BlendOMatic 3D", 3, "Full 3D modeling, animation, and rendering suite. Steep learning curve included.", true, 14, 16, 380, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("RawDarkroom", 2, "Professional RAW photography workflow tool with 900 confusing tone-curve sliders.", true, 10, 12, 160, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("SpriteForge", 1, "Dedicated pixel-art and animation studio for retro indie game devs.", true, 12, 13, 30, T.GRAPHICS_EDITING, 1))
+	packages_available.append(PackageData.new("CADWorks Pro", 3, "Parametric 3D CAD suite for designing 3D-printed brackets and rocket parts.", true, 13, 11, 580, T.GRAPHICS_EDITING, 1))
 	# Programming
 	packages_available.append(PackageData.new("LunarBlackout", 4, "A good, flexible integrated development environment.", true, 10, 4, 120, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("JustPascal", 0, "Pascal programming tools.", true, 11, 1, 40, T.PROGRAMMING, 1))
@@ -120,23 +139,35 @@ func build_initial_package_list() -> void:
 	packages_available.append(PackageData.new("EchsCode", 7, "This is a terrible development environment. Nobody likes this or wants to use it.", false, 0, 0, 900, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("ElectronPad", 3, "A text editor that bundles an entire web browser just to edit READMEs.", true, 4, 18, 210, T.PROGRAMMING, 1))
 	packages_available.append(PackageData.new("Vimacs", 0, "Combines two rival editors so nobody knows how to exit it.", true, 20, 7, 15, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("WhaleContainer", 2, "Solves 'works on my machine' by shipping your entire machine inside a container.", true, 15, 18, 260, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("Redot Engine", 1, "Lightweight, community-driven open-source game engine. Suspiciously familiar.", true, 16, 17, 180, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("MegaStudio IDE", 4, "Enterprise polyglot IDE that indexes your hard drive until the heat death of the universe.", false, 3, 17, 780, T.PROGRAMMING, 1))
+	packages_available.append(PackageData.new("LocalLLM Runner", 3, "Runs a quantized AI assistant offline on your GPU. Melts laptops and fills USB sticks.", true, 18, 19, 1250, T.PROGRAMMING, 1))
 	# Communication
 	packages_available.append(PackageData.new("Mailinator", 1, "Super advanced email client.", true, 0, 12, 80, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("Chatchatchat", 1, "You know. For chatting.", true, 0, 5, 50, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("Fir", 0, "Terminal-only email client. ", true, 5, 1, 1, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("IRC-o-Matic", 3, "The only IRC client that matters.", true, 4, 2, 6, T.COMMUNICATION, 1))
 	packages_available.append(PackageData.new("WhisperNet", 1, "Encrypted chat and voice app for the delightfully paranoid.", true, 11, 13, 70, T.COMMUNICATION, 1))
+	packages_available.append(PackageData.new("FederateChat", 2, "Decentralized encrypted chat protocol. Explaining how federation works takes 45 minutes.", true, 15, 10, 90, T.COMMUNICATION, 1))
+	packages_available.append(PackageData.new("GamerSpeak", 2, "Voice, video, and memes for gaming communities. Runs in a heavy web wrapper.", false, 2, 19, 210, T.COMMUNICATION, 1))
+	packages_available.append(PackageData.new("VideoMeetup", 3, "Corporate video conferencing app. 'Sorry, I think you're on mute!'", false, 1, 16, 175, T.COMMUNICATION, 1))
 	# Utility
 	packages_available.append(PackageData.new("Calculator", 0, "You do want a calculator, don't you?", true, 0, 1, 1, T.UTILITY, 1))
 	packages_available.append(PackageData.new("DiskSlicer", 0, "Graphical partition manager. Great for dual-booting or accidentally wiping drives.", true, 10, 11, 12, T.UTILITY, 1))
 	packages_available.append(PackageData.new("SysPeek", 0, "Colorful terminal process monitor that makes you look like a movie hacker.", true, 13, 12, 4, T.UTILITY, 1))
 	packages_available.append(PackageData.new("TimeVault Backup", 1, "Automated system snapshots so a bad update only ruins 5 minutes of your day.", true, 8, 14, 35, T.UTILITY, 1))
+	packages_available.append(PackageData.new("VirtualBoxer", 2, "Run Windews inside Linux inside Linux just to prove you can.", true, 14, 16, 195, T.UTILITY, 1))
+	packages_available.append(PackageData.new("PassVault", 0, "Offline encrypted password manager so you stop using 'password123'.", true, 15, 15, 18, T.UTILITY, 1))
+	packages_available.append(PackageData.new("WineGlass Layer", 3, "Compatibility layer that lets legacy Windews apps run natively on Linux.", true, 13, 18, 340, T.UTILITY, 1))
 	# Multimedia
 	packages_available.append(PackageData.new("Video Player Thing", 1, "Plays videos. Sometimes. Then it crashes.", true, 0, 1, 10, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("vidCastGrabber", 1, "Downloads and plays video podcasts.", true, 0, 3, 55, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("emTeeVee", 2, "Automatically generates music videos.", false, 0, 2, 120, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("StreamCaster Pro", 2, "Live video broadcasting and screen recording studio for Linux streamers.", true, 9, 17, 160, T.MULTIMEDIA, 1))
 	packages_available.append(PackageData.new("CinemaCut Studio", 3, "Non-linear video editor with Hollywood effects and dramatic render times.", true, 7, 15, 420, T.MULTIMEDIA, 1))
+	packages_available.append(PackageData.new("SoundWave Studio", 1, "Multi-track audio recorder and podcast editor beloved by Linux podcasters.", true, 8, 16, 95, T.MULTIMEDIA, 1))
+	packages_available.append(PackageData.new("SynthDAW Pro", 3, "Full digital audio workstation with virtual synths, drum machines, and 400 MB of samples.", true, 11, 14, 540, T.MULTIMEDIA, 1))
 
 func build_initial_distro_list() -> void:
 	other_distros.clear()
@@ -238,7 +269,7 @@ func increment_by_a_day() -> void:
 
 	the_date += 86400
 
-	# --- NEW: 10-Year DVD Era Transition (3650 days) ---
+	# --- 10-Year DVD Era Transition (3650 days) ---
 	if not has_entered_dvd_era and (the_date - start_date) >= 3650 * 86400:
 		has_entered_dvd_era = true
 		max_media_mb = 4700
@@ -247,6 +278,17 @@ func increment_by_a_day() -> void:
 			var growth := randf_range(1.10, 1.20)
 			pkg.size_in_mb = maxi(1, roundi(float(pkg.size_in_mb) * growth))
 		show_message("10 years have passed! CD-ROMs are out and 4.7 GB DVDs are the new standard. Software bloat has kicked in—packages are 10-20% larger, but ISOs up to 4700 MB are now acceptable!")
+
+	# --- 20-Year USB Flash Drive Era Transition (7300 days) ---
+	if not has_entered_usb_era and (the_date - start_date) >= 7300 * 86400:
+		has_entered_usb_era = true
+		has_entered_dvd_era = true
+		max_media_mb = 8192
+		triggered_milestones.erase("media_size_warn")
+		for pkg in packages_available:
+			var growth := randf_range(1.10, 1.20)
+			pkg.size_in_mb = maxi(1, roundi(float(pkg.size_in_mb) * growth))
+		show_message("20 years have passed! Optical drives are extinct and 8 GB USB flash drives are the new standard. Software bloat continues—packages are 10-20% larger, but ISOs up to 8192 MB (8 GB) are now acceptable!")
 
 	if my_distro.released_ver > 0:
 		var my_rank := _get_my_rank()
@@ -336,7 +378,10 @@ func _update_rival_ai() -> void:
 func _rival_release_and_adapt(d: DistroData) -> void:
 	var added_name := ""
 	var dropped_name := ""
-	var size_budget := max_media_mb if d.ai_personality != "minimalist" else mini(max_media_mb, 350 if not has_entered_dvd_era else 900)
+	var size_budget := max_media_mb
+	if d.ai_personality == "minimalist":
+		var min_cap := 1500 if has_entered_usb_era else (900 if has_entered_dvd_era else 350)
+		size_budget = mini(max_media_mb, min_cap)
 
 	# 1. Drop abandoned, overly buggy, or oversize packages
 	var worst_idx := -1
@@ -353,11 +398,11 @@ func _rival_release_and_adapt(d: DistroData) -> void:
 		dropped_name = packages_available[worst_idx].name
 		d.remove_package_from_distro(worst_idx)
 
-	# 2. Add 1-2 fitting packages (more aggressive when DVD era opens huge headroom)
-	var adds_to_try := 2 if (has_entered_dvd_era and d.get_distro_size_in_mb() < int(size_budget * 0.65)) else 1
-	var max_pkgs := 16 if has_entered_dvd_era else 11
+	# 2. Add 1-2 fitting packages (more aggressive when DVD/USB eras open huge headroom)
+	var adds_to_try := 2 if ((has_entered_dvd_era or has_entered_usb_era) and d.get_distro_size_in_mb() < int(size_budget * 0.65)) else 1
+	var max_pkgs := 22 if has_entered_usb_era else (16 if has_entered_dvd_era else 11)
 	if d.ai_personality == "minimalist":
-		max_pkgs = 10 if has_entered_dvd_era else 8
+		max_pkgs = 12 if has_entered_usb_era else (10 if has_entered_dvd_era else 8)
 	for _attempt in range(adds_to_try):
 		if d.packages_included.size() >= max_pkgs:
 			break
@@ -627,7 +672,7 @@ func random_event() -> void:
 		10:
 			if target.get_distro_size_in_mb() > max_media_mb + 100:
 				target.hype -= 20
-				var media_name := "DVD" if has_entered_dvd_era else "CD"
+				var media_name := "USB flash drive" if has_entered_usb_era else ("DVD" if has_entered_dvd_era else "CD")
 				show_message("%s's users are annoyed at the fact that it will not fit on a single %s." % [target.name, media_name])
 		11:
 			if target.get_package_count_by_type(T.DESKTOP_ENVIRONMENT) == 0:
@@ -719,44 +764,44 @@ func random_event() -> void:
 			if my_distro.released_ver > 0:
 				my_distro.hype += 15
 				show_message("Bryan's goats wandered into a rival distro's server room instead of yours this time. Your uptime looks fantastic by comparison!")
-		# --- MONOPOLY-STYLE CHANCE & COMMUNITY CHEST EVENTS ---
-		34: # Chance (Bad): Social Media Defamation (-1% users)
+		# --- RANDOM GOOD & BAD LINUX-WORLD EVENTS ---
+		34: # Bad: Social Media Defamation (-1% users)
 			if target.released_ver > 0 and target.users > 0:
 				var lost := maxi(1, roundi(float(target.users) * 0.01))
 				target.users = maxi(0, target.users - lost)
 				target.hype -= 15
-				show_message("[CHANCE] PR Disaster! A prominent %s maintainer posted something defamatory on social media. The backlash cost them %d users (1%%)!" % [target.name, lost])
-		35: # Community Chest (Good): Viral Video (+1% users, +20 hype)
+				show_message("PR Disaster! A prominent %s maintainer posted something defamatory on social media. The backlash cost them %d users (1%%)!" % [target.name, lost])
+		35: # Good: Viral Video (+1% users, +20 hype)
 			if target.released_ver > 0:
 				var gained := maxi(50, roundi(float(target.users) * 0.01))
 				target.users += gained
 				target.hype += 20
-				show_message("[COMMUNITY CHEST] A YouTuber's 'Why I Switched to %s' video just went viral! (+%d users, +20 hype)" % [target.name, gained])
-		36: # Community Chest (Good): Weekend Bug-Squash-a-Thon
+				show_message("A YouTuber's 'Why I Switched to %s' video just went viral! (+%d users, +20 hype)" % [target.name, gained])
+		36: # Good: Weekend Bug-Squash-a-Thon
 			if pkg.bugs > 0:
 				var fixed := mini(pkg.bugs, 3)
 				pkg.bugs -= fixed
-				show_message("[COMMUNITY CHEST] Volunteers hosted a weekend Bug-Squash-a-Thon for %s and squashed %d bugs!" % [pkg.name, fixed])
-		37: # Chance: Patent Troll Lawsuit
+				show_message("Volunteers hosted a weekend Bug-Squash-a-Thon for %s and squashed %d bugs!" % [pkg.name, fixed])
+		37: # Bad: Patent Troll Lawsuit
 			if my_distro.released_ver > 0:
 				if my_distro.get_distro_worker_available_paid() > 0:
 					my_distro.workers_paid -= 1
-					show_message("[CHANCE] A patent troll sued %s over 'clicking a button with a mouse.' Legal fees forced you to lay off 1 paid worker." % my_distro.name)
+					show_message("A patent troll sued %s over 'clicking a button with a mouse.' Legal fees forced you to lay off 1 paid worker." % my_distro.name)
 				else:
 					my_distro.hype -= 15
-					show_message("[CHANCE] A patent troll threatened to sue %s. The community rallied, but the drama cost you 15 hype." % my_distro.name)
-		38: # Community Chest (Good): University Adoption
+					show_message("A patent troll threatened to sue %s. The community rallied, but the drama cost you 15 hype." % my_distro.name)
+		38: # Good: University Adoption
 			if target.released_ver > 0:
 				target.users += 400
 				target.hype += 10
-				show_message("[COMMUNITY CHEST] A major university's Computer Science department just standardized on %s for all lab machines! (+400 users)" % target.name)
-		39: # Chance (Bad): Rogue Maintainer Push
+				show_message("A major university's Computer Science department just standardized on %s for all lab machines! (+400 users)" % target.name)
+		39: # Bad: Rogue Maintainer Push
 			pkg.bugs += 5
-			show_message("[CHANCE] A rogue maintainer pushed an untested Friday-afternoon commit to %s. (+5 bugs)" % pkg.name)
-		40: # Community Chest (Good): Hackathon Volunteer Surge
+			show_message("A rogue maintainer pushed an untested Friday-afternoon commit to %s. (+5 bugs)" % pkg.name)
+		40: # Good: Hackathon Volunteer Surge
 			if my_distro.released_ver > 0:
 				my_distro.workers_volunteers += 3
-				show_message("[COMMUNITY CHEST] A local Linux User Group hosted an install-fest for %s. 3 new volunteers signed up to help!" % my_distro.name)
+				show_message("A local Linux User Group hosted an install-fest for %s. 3 new volunteers signed up to help!" % my_distro.name)
 		41: # The Great Windews Outage (CrowdStrike nod)
 			new_linux_users_daily += 25
 			if my_distro.released_ver > 0:
@@ -844,14 +889,14 @@ func random_event() -> void:
 			if my_distro.released_ver > 0:
 				my_distro.workers_paid += 1
 				my_distro.hype += 10
-				show_message("[COMMUNITY CHEST] A friendly tech company just became a Platinum Sponsor of %s and funded 1 new paid worker! (+1 paid worker, +10 hype)" % my_distro.name)
+				show_message("A friendly tech company just became a Platinum Sponsor of %s and funded 1 new paid worker! (+1 paid worker, +10 hype)" % my_distro.name)
 		60: # Meme Distro Spike
 			if target.released_ver > 0:
 				target.users += 300
 				target.hype += 10
-				show_message("[CHANCE] A hilarious meme about %s hit the front page of the internet. People are installing it 'ironically'—and actually liking it! (+300 users, +10 hype)" % target.name)
-		# --- EXPANDED 75-EVENT DECK: PACKAGE LIFECYCLE, MONOPOLY CARDS & RIVAL SHAKEUPS ---
-		61: # Chance: Package Goes Closed-Source
+				show_message("A hilarious meme about %s hit the front page of the internet. People are installing it 'ironically'—and actually liking it! (+300 users, +10 hype)" % target.name)
+		# --- EXPANDED 75-EVENT DECK: REAL-LIFE INSPIRED LINUX HISTORY & RIVAL SHAKEUPS ---
+		61: # Package Goes Closed-Source (HashiCorp/Red Hat vibes)
 			var os_pkgs: Array[PackageData] = []
 			for p in packages_available:
 				if p.is_open_source:
@@ -861,8 +906,8 @@ func random_event() -> void:
 				p.is_open_source = false
 				p.nerd_cred = maxi(0, p.nerd_cred - 5)
 				p.popularity += 2
-				show_message("[CHANCE] Corporate buyout! %s has been relicensed as closed-source proprietary software! Nerds are furious. (-5 Nerd Cred, +2 Popularity)" % p.name)
-		62: # Community Chest: Package Goes Open-Source
+				show_message("Corporate buyout! %s has been relicensed as closed-source proprietary software! Nerds are furious. (-5 Nerd Cred, +2 Popularity)" % p.name)
+		62: # Package Goes Open-Source
 			var closed_pkgs: Array[PackageData] = []
 			for p in packages_available:
 				if not p.is_open_source:
@@ -872,8 +917,8 @@ func random_event() -> void:
 				p.is_open_source = true
 				p.nerd_cred += 6
 				p.popularity += 2
-				show_message("[COMMUNITY CHEST] Victory for FOSS! The developers of %s just open-sourced the entire codebase under the GPL! (+6 Nerd Cred, +2 Popularity)" % p.name)
-		63: # Chance: Package Abandoned Upstream
+				show_message("Victory for FOSS! The developers of %s just open-sourced the entire codebase under the GPL! (+6 Nerd Cred, +2 Popularity)" % p.name)
+		63: # Package Abandoned Upstream
 			var active_pkgs: Array[PackageData] = []
 			for p in packages_available:
 				if not p.is_abandoned:
@@ -882,8 +927,8 @@ func random_event() -> void:
 				var p: PackageData = active_pkgs.pick_random()
 				p.is_abandoned = true
 				p.bugs += 4
-				show_message("[CHANCE] Maintainer burnout! %s has been officially abandoned upstream. Bugs will pile up faster unless someone forks it! (+4 bugs)" % p.name)
-		64: # Community Chest: Community Fork Revives Package
+				show_message("Maintainer burnout! %s has been officially abandoned upstream. Bugs will pile up faster unless someone forks it! (+4 bugs)" % p.name)
+		64: # Community Fork Revives Package
 			var ab_pkgs: Array[PackageData] = []
 			for p in packages_available:
 				if p.is_abandoned:
@@ -893,34 +938,35 @@ func random_event() -> void:
 			revived.bugs = maxi(0, revived.bugs - 4)
 			revived.nerd_cred += 3
 			revived.version += 1
-			show_message("[COMMUNITY CHEST] Open-source to the rescue! A passionate community fork revived %s v%d.0 and squashed bugs! (-4 bugs, +3 Nerd Cred)" % [revived.name, revived.version])
-		65: # Chance (Positive Rival): Enterprise Support Deal
+			show_message("Open-source to the rescue! A passionate community fork revived %s v%d.0 and squashed bugs! (-4 bugs, +3 Nerd Cred)" % [revived.name, revived.version])
+		65: # Positive Rival: Enterprise Support Deal
 			if rival_target != null:
 				rival_target.users += 800
 				rival_target.hype += 25
-				show_message("[CHANCE] Big break for the competition! %s signed a massive enterprise support contract! (+800 users, +25 hype)" % rival_target.name)
-		66: # Chance (Positive Rival): Killer Gaming Stack
+				show_message("Big break for the competition! %s signed a massive enterprise support contract! (+800 users, +25 hype)" % rival_target.name)
+		66: # Positive Rival: Killer Gaming Stack
 			if rival_target != null:
 				rival_target.users += 600
 				rival_target.hype += 20
-				show_message("[CHANCE] %s just shipped a buttery-smooth gaming stack out of the box! PC gamers are switching in droves. (+600 users, +20 hype)" % rival_target.name)
-		67: # Chance (Positive Rival): Distro of the Year
+				show_message("%s just shipped a buttery-smooth gaming stack out of the box! PC gamers are switching in droves. (+600 users, +20 hype)" % rival_target.name)
+		67: # Positive Rival: Distro of the Year
 			if rival_target != null:
 				var gained := maxi(350, roundi(float(rival_target.users) * 0.015))
 				rival_target.users += gained
 				rival_target.hype += 25
-				show_message("[CHANCE] %s swept the annual Linux Community Awards and won Distro of the Year! (+%d users, +25 hype)" % [rival_target.name, gained])
-		68: # Community Chest: FOSS Foundation Micro-Grant
+				show_message("%s swept the annual Linux Community Awards and won Distro of the Year! (+%d users, +25 hype)" % [rival_target.name, gained])
+		68: # Good: FOSS Foundation Micro-Grant
 			if my_distro.released_ver > 0:
 				my_distro.workers_paid += 1
 				my_distro.hype += 20
-				show_message("[COMMUNITY CHEST] You won a Free Software Foundation micro-grant! Funded 1 paid worker and boosted %s's reputation! (+1 paid worker, +20 hype)" % my_distro.name)
-		69: # Community Chest: Mirror Error in Your Favor
+				show_message("You won a Free Software Foundation micro-grant! Funded 1 paid worker and boosted %s's reputation! (+1 paid worker, +20 hype)" % my_distro.name)
+		69: # Good: Stubborn GPU Vendor Open-Sources Drivers (NVIDIA nod)
+			new_linux_users_daily += 15
 			if my_distro.released_ver > 0:
-				my_distro.users += 350
+				my_distro.users += 300
 				my_distro.hype += 15
-				show_message("[COMMUNITY CHEST] Mirror error in your favor! A generous CDN sponsor upgraded %s's download servers for free. (+350 users, +15 hype)" % my_distro.name)
-		70: # Chance (Positive Rival): Big Tech Backing
+			show_message("After years of famous public finger-wagging, a notoriously stubborn GPU vendor finally open-sourced its Linux drivers! (+300 users, +15 hype, +15 daily Linux users)")
+		70: # Positive Rival: Big Tech Backing
 			if rival_target != null:
 				rival_target.users += 500
 				rival_target.hype += 20
@@ -928,42 +974,46 @@ func random_event() -> void:
 					if packages_available[pkg_idx].bugs > 0:
 						packages_available[pkg_idx].bugs = maxi(0, packages_available[pkg_idx].bugs - 2)
 						break
-				show_message("[CHANCE] A deep-pocketed tech giant backed %s with full-time engineers! (+500 users, +20 hype)" % rival_target.name)
-		71: # Chance: Go Directly to Bug Jail
-			var jail_pkg := pkg
-			if not my_distro.packages_included.is_empty():
-				jail_pkg = packages_available[my_distro.packages_included.pick_random()]
-			jail_pkg.bugs += 5
-			my_distro.hype -= 10
-			show_message("[CHANCE] Go directly to Bug Jail—do not pass Go! A gnarly regression hit %s. (+5 bugs, -10 hype)" % jail_pkg.name)
-		72: # Community Chest: Second Prize in a Desktop Beauty Contest
-			if my_distro.released_ver > 0:
-				my_distro.users += 200
-				my_distro.hype += 15
-				show_message("[COMMUNITY CHEST] You won second prize in an r/unixporn desktop beauty contest! People love %s's default theme. (+200 users, +15 hype)" % my_distro.name)
-		73: # Chance: Rival Telemetry Backlash
+				show_message("A deep-pocketed tech giant backed %s with full-time engineers! (+500 users, +20 hype)" % rival_target.name)
+		71: # Bad: Lead Developer Convicted of Murder (ReiserFS nod)
+			var prison_pkg := pkg
+			var non_abandoned: Array[PackageData] = []
+			for p in packages_available:
+				if not p.is_abandoned:
+					non_abandoned.append(p)
+			if not non_abandoned.is_empty():
+				prison_pkg = non_abandoned.pick_random()
+			prison_pkg.is_abandoned = true
+			prison_pkg.bugs += 4
+			show_message("Shocking headlines! The eccentric creator of %s was convicted of murder and sent to prison. Upstream development has halted and distros are scrambling to replace it! (+4 bugs, abandoned)" % prison_pkg.name)
+		72: # Good: Space Station Migrates Laptops to Linux (ISS 2013 Debian nod)
+			if target.released_ver > 0:
+				target.users += 350
+				target.hype += 20
+				show_message("An aerospace agency announced it migrated its orbital space-station laptops from Windews to %s for 'stability and reliability.' (+350 users, +20 hype)" % target.name)
+		73: # Bad for Rival: Opt-Out Telemetry Backlash (Ubuntu Amazon/telemetry nod)
 			if rival_target != null and rival_target.users > 0:
 				var lost := maxi(200, roundi(float(rival_target.users) * 0.02))
 				rival_target.users = maxi(0, rival_target.users - lost)
 				rival_target.hype -= 20
 				new_linux_users_daily += 10
-				show_message("[CHANCE] %s quietly enabled opt-out telemetry. Privacy advocates are fleeing to competing distros! (-%d users for %s)" % [rival_target.name, lost, rival_target.name])
-		74: # Chance (Positive Rival): Viral Handheld Port
+				show_message("%s quietly enabled opt-out desktop search telemetry. Privacy advocates are fleeing to competing distros! (-%d users for %s)" % [rival_target.name, lost, rival_target.name])
+		74: # Positive Rival: Viral Handheld Port (Steam Deck nod)
 			if rival_target != null:
 				rival_target.users += 700
 				rival_target.hype += 20
-				show_message("[CHANCE] Gamers ported %s to a popular Linux gaming handheld and it runs like a dream! (+700 users, +20 hype)" % rival_target.name)
-		75: # Community Chest: Independent Security Audit
+				show_message("Gamers ported %s to a popular Linux gaming handheld and it runs like a dream! (+700 users, +20 hype)" % rival_target.name)
+		75: # Good: Independent Security Audit (OpenSSL/Heartbleed aftermath nod)
 			if my_distro.released_ver > 0:
 				if my_distro.get_distro_bugs() <= 10:
 					my_distro.users += 400
 					my_distro.hype += 20
-					show_message("[COMMUNITY CHEST] An independent security firm audited %s and gave it glowing marks! (+400 users, +20 hype)" % my_distro.name)
+					show_message("An independent security firm audited %s and found zero critical flaws! (+400 users, +20 hype)" % my_distro.name)
 				else:
 					my_distro.hype += 10
 					if not my_distro.packages_included.is_empty():
 						packages_available[my_distro.packages_included.pick_random()].remove_a_bug()
-					show_message("[COMMUNITY CHEST] Security researchers audited %s and submitted a clean patch! (+10 hype, -1 bug)" % my_distro.name)
+					show_message("Security researchers audited %s and submitted a clean upstream patch! (+10 hype, -1 bug)" % my_distro.name)
 
 func show_message(the_msg: String) -> void:
 	msg_text.append(the_msg)
@@ -1021,6 +1071,7 @@ func generate_save_json() -> String:
 			"max_media_mb": max_media_mb,
 			"start_date": start_date,
 			"has_entered_dvd_era": has_entered_dvd_era,
+			"has_entered_usb_era": has_entered_usb_era,
 			"volunteers_sacrificed": volunteers_sacrificed
 		},
 		"packages": pkgs,
@@ -1062,6 +1113,8 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 			max_media_mb = maxi(1, int(rules["max_media_mb"]))
 		if rules.has("has_entered_dvd_era"):
 			has_entered_dvd_era = bool(rules["has_entered_dvd_era"])
+		if rules.has("has_entered_usb_era"):
+			has_entered_usb_era = bool(rules["has_entered_usb_era"])
 		if rules.has("volunteers_sacrificed"):
 			volunteers_sacrificed = maxi(0, int(rules["volunteers_sacrificed"]))
 		if rules.has("start_date"):
