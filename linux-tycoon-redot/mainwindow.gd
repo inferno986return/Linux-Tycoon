@@ -35,6 +35,7 @@ var btn_mp3_play: Button
 var btn_mp3_pause: Button
 var btn_mp3_stop: Button
 var btn_mp3_shuf: Button
+var lbl_mp3_time: Label
 # -------------------------------------------------------
 
 var tex_list: Texture2D
@@ -104,6 +105,7 @@ var rank_vbox: VBoxContainer
 var notif_lbl: RichTextLabel
 var pkg_vbox: VBoxContainer
 var pkg_sort_mode: int = 0
+var btn_auto_select: Button
 
 var work_list_vbox: VBoxContainer
 var work_selected_idx: int = 0
@@ -178,6 +180,83 @@ var con_hotkeys: DraggableWindow
 var hotkeys_vbox: VBoxContainer
 var hotkeys_lbl_hint: Label
 var rebinding_action: String = ""
+
+var con_distro_inspect: DraggableWindow
+var inspected_distro: DistroData = null
+var inspect_lbl_title: Label
+var inspect_lbl_stats: Label
+var inspect_lbl_pkgs: Label
+var inspect_graph: _UserGraphCanvas
+var inspect_pkg_vbox: VBoxContainer
+
+var con_medals: DraggableWindow
+var medals_lbl_summary: Label
+var medals_vbox: VBoxContainer
+
+class _UserGraphCanvas extends Control:
+	var history: Array[int] = []
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 0.0 or h <= 0.0:
+			return
+		draw_rect(Rect2(0, 0, w, h), Color.WHITE)
+		draw_rect(Rect2(0, 0, w, h), Color8(60, 107, 173), false, 1.0)
+
+		var pad_l := 52.0
+		var pad_r := 12.0
+		var pad_t := 12.0
+		var pad_b := 20.0
+		var plot_w := maxf(1.0, w - pad_l - pad_r)
+		var plot_h := maxf(1.0, h - pad_t - pad_b)
+		var font := get_theme_default_font()
+
+		# Subtle horizontal grid lines
+		for step in range(4):
+			var gy := pad_t + plot_h * (float(step) / 3.0)
+			draw_line(Vector2(pad_l, gy), Vector2(w - pad_r, gy), Color8(230, 236, 244), 1.0)
+
+		if history.is_empty():
+			if font != null:
+				draw_string(font, Vector2(pad_l + 10.0, pad_t + plot_h * 0.5), "No history recorded yet.", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color8(100, 100, 100))
+			return
+
+		var min_v: int = history[0]
+		var max_v: int = history[0]
+		for v in history:
+			if v < min_v: min_v = v
+			if v > max_v: max_v = v
+		var span := maxf(1.0, float(max_v - min_v))
+
+		var first_v: int = history[0]
+		var last_v: int = history[history.size() - 1]
+		var line_col := Color8(46, 139, 87) if last_v > first_v else (Color8(192, 57, 43) if last_v < first_v else Color8(60, 107, 173))
+
+		var pts := PackedVector2Array()
+		var n := history.size()
+		if n == 1:
+			var y_mid := pad_t + plot_h * 0.5
+			pts.append(Vector2(pad_l, y_mid))
+			pts.append(Vector2(pad_l + plot_w, y_mid))
+		else:
+			for i in range(n):
+				var x := pad_l + plot_w * (float(i) / float(n - 1))
+				var norm := (float(history[i] - min_v) / span) if max_v != min_v else 0.5
+				var y := pad_t + plot_h * (1.0 - norm)
+				pts.append(Vector2(x, y))
+
+		draw_polyline(pts, line_col, 2.0, true)
+		if n <= 30:
+			for pt in pts:
+				draw_circle(pt, 2.2, line_col)
+
+		if font != null:
+			draw_string(font, Vector2(4.0, pad_t + 9.0), str(max_v), HORIZONTAL_ALIGNMENT_LEFT, pad_l - 6.0, 9, Color8(70, 70, 70))
+			draw_string(font, Vector2(4.0, pad_t + plot_h + 2.0), str(min_v), HORIZONTAL_ALIGNMENT_LEFT, pad_l - 6.0, 9, Color8(70, 70, 70))
+			var start_lbl := "%dd ago" % (n - 1) if n > 1 else "Start"
+			draw_string(font, Vector2(pad_l, h - 5.0), start_lbl, HORIZONTAL_ALIGNMENT_LEFT, 80.0, 9, Color8(90, 90, 90))
+			draw_string(font, Vector2(w - pad_r - 45.0, h - 5.0), "Today", HORIZONTAL_ALIGNMENT_RIGHT, 45.0, 9, Color8(90, 90, 90))
 
 func _ready() -> void:
 	if ResourceLoader.exists("res://Tux32x32.png"):
@@ -274,6 +353,8 @@ func _ready() -> void:
 	_build_con_new_release()
 	_build_con_settings()
 	_build_con_hotkeys()
+	_build_con_medals()
+	_build_con_distro_inspect()
 	_build_con_confirm_release() 
 	_build_con_confirm_quit()
 	_build_con_confirm_desktop()
@@ -357,9 +438,27 @@ func _play_track(idx: int, step: int = 1) -> void:
 		lbl_mp3.text = track["title"]
 		
 	_sync_mp3_ui()
+	_update_mp3_time_label()
 
 	if playlist_vbox != null:
 		_refresh_mp3_list()
+
+func _format_mmss(sec: float) -> String:
+	var s := maxi(0, int(sec))
+	return "%d:%02d" % [s / 60, s % 60]
+
+func _update_mp3_time_label() -> void:
+	if lbl_mp3_time == null:
+		return
+	if audio_player == null or audio_player.stream == null or not is_mp3_playing:
+		var total_str := "0:00"
+		if audio_player != null and audio_player.stream != null:
+			total_str = _format_mmss(audio_player.stream.get_length())
+		lbl_mp3_time.text = "0:00 / " + total_str
+		return
+	var pos := audio_player.get_playback_position()
+	var total := audio_player.stream.get_length()
+	lbl_mp3_time.text = "%s / %s" % [_format_mmss(pos), _format_mmss(total)]
 
 func _on_track_finished() -> void:
 	_play_track(current_track_idx + 1)
@@ -529,6 +628,7 @@ func _toggle_mp3_player() -> void:
 	if con_mp3_player.visible:
 		con_mp3_player.visible = false
 	else:
+		_update_mp3_time_label()
 		center_container(con_mp3_player)
 		con_mp3_player.visible = true
 		con_mp3_player.move_to_front()
@@ -640,6 +740,38 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var key: int = event.keycode
+	if key == KEY_MEDIAPLAY:
+		if is_mp3_playing and not is_mp3_paused:
+			is_mp3_paused = true
+			audio_player.stream_paused = true
+		else:
+			is_mp3_playing = true
+			is_mp3_paused = false
+			audio_player.stream_paused = false
+			if not audio_player.playing and audio_player.stream != null:
+				audio_player.play()
+		_sync_mp3_ui()
+		_update_mp3_time_label()
+		get_viewport().set_input_as_handled()
+		return
+	elif key == KEY_MEDIASTOP:
+		is_mp3_playing = false
+		is_mp3_paused = false
+		audio_player.stream_paused = false
+		audio_player.stop()
+		_sync_mp3_ui()
+		_update_mp3_time_label()
+		get_viewport().set_input_as_handled()
+		return
+	elif key == KEY_MEDIAPREVIOUS:
+		_play_track(current_track_idx - 1, -1)
+		get_viewport().set_input_as_handled()
+		return
+	elif key == KEY_MEDIANEXT:
+		_play_track(current_track_idx + 1, 1)
+		get_viewport().set_input_as_handled()
+		return
+
 	if key == int(hotkeys.get("mp3_player", KEY_M)):
 		_toggle_mp3_player()
 		get_viewport().set_input_as_handled()
@@ -687,6 +819,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				rebinding_action = ""
 				con_hotkeys.visible = false
 				_open_settings_window()
+			elif con_medals != null and con_medals.visible:
+				con_medals.visible = false
+				_open_settings_window()
+			elif con_distro_inspect != null and con_distro_inspect.visible:
+				con_distro_inspect.visible = false
 			elif con_confirm_leave_adventure.visible:
 				con_confirm_leave_adventure.visible = false
 			elif con_adventure_license.visible:
@@ -1266,7 +1403,7 @@ func _build_con_intro() -> void:
 	bryan.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	con_intro.add_child(bryan)
 
-	intro_lbl = _add_label(con_intro, "", Vector2(90, 25), Vector2(380, 250), 13)
+	intro_lbl = _add_label(con_intro, "", Vector2(90, 25), Vector2(380, 260), 13)
 	intro_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_lbl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 
@@ -1295,13 +1432,20 @@ func _on_intro_next_pressed() -> void:
 		intro_step = 1
 		intro_txt_name.visible = false
 		intro_btn_next.text = "Edit Packages"
-		intro_lbl.text = "Great name! Now let's put together %s 1.0.\n\nA \"package\" is an app or component included in your Distro. For a solid 1.0 release, you'll want the basics—a Desktop Environment, a Web Browser, and maybe an Office Suite or a Game so people don't call it boring.\n\nTry to keep the total size under 700 MB so it fits on a CD, and don't worry about bugs for now—we'll deal with those later. Click \"Edit Packages\" to pick your lineup!" % GameManager.my_distro.name
+		intro_lbl.text = "Great name! Now let's put together %s 1.0.\n\nA \"package\" is an app included in your Distro. Grab the basics—a Desktop Environment, Web Browser, Office Suite, and a Game or two so people don't call it boring.\n\nKeep your ISO under %d MB to fit on a CD (later decades unlock 4.7 GB DVDs and 8 GB USB drives!). Use the sorter to browse—or hit \"Auto-Select\" if you're feeling lazy!" % [GameManager.my_distro.name, GameManager.max_media_mb]
 	elif intro_step == 1:
 		con_intro.visible = false
-		center_container(con_package_selection)
+		_set_distro_stats_compact(true)
+		con_distro_stats.visible = true
+		_refresh_distro_stats()
+		_position_beside_dev_window(con_package_selection)
 		_refresh_package_selection()
 		con_package_selection.visible = true
 	elif intro_step == 2:
+		intro_step = 3
+		intro_btn_next.text = "Get Started"
+		intro_lbl.text = "A few quick tips before you launch:\n\n• Speed & Pause: Use the top-bar Speed button or keys 0–3 (Space to pause).\n• Hotkeys: P (Packages), A (Workers), S (Save), F5 (Quicksave), M (MP3 Player)—all rebindable in Settings > Hotkeys.\n• Medals & Playtime: Track milestones and save playtime in Settings > Medals.\n\nHit \"Release Version\" on the left when you're ready to ship 1.0!"
+	elif intro_step == 3:
 		stats_btn_packages.disabled = false
 		stats_btn_release.disabled = false
 		con_intro.visible = false
@@ -1521,7 +1665,116 @@ func _refresh_distro_rank() -> void:
 			arrow.size = Vector2(16, 16)
 			row.add_child(arrow)
 
+		var click_btn := Button.new()
+		click_btn.flat = true
+		click_btn.focus_mode = Control.FOCUS_NONE
+		click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_set_desktop_tooltip(click_btn, "Click to inspect %s" % d.name)
+		var cap_distro := d
+		click_btn.pressed.connect(func():
+			_open_distro_inspect(cap_distro)
+		)
+		row.add_child(click_btn)
+
 		rank_vbox.add_child(row)
+
+func _build_con_distro_inspect() -> void:
+	con_distro_inspect = DraggableWindow.new()
+	con_distro_inspect.size = Vector2(460, 440)
+	con_distro_inspect.z_index = 90
+	can_main.add_child(con_distro_inspect)
+
+	inspect_lbl_title = _add_label(con_distro_inspect, "Distro Inspector", Vector2(15, 12), Vector2(430, 24), 15)
+	inspect_lbl_stats = _add_label(con_distro_inspect, "", Vector2(15, 38), Vector2(430, 20), 11)
+	inspect_lbl_stats.add_theme_color_override("font_color", Color.WHITE)
+
+	inspect_graph = _UserGraphCanvas.new()
+	inspect_graph.position = Vector2(15, 64)
+	inspect_graph.size = Vector2(430, 120)
+	con_distro_inspect.add_child(inspect_graph)
+
+	inspect_lbl_pkgs = _add_label(con_distro_inspect, "Included Packages:", Vector2(15, 190), Vector2(430, 20), 12)
+	inspect_lbl_pkgs.add_theme_color_override("font_color", Color.WHITE)
+
+	var bg := ColorRect.new()
+	bg.color = Color.WHITE
+	bg.position = Vector2(15, 214)
+	bg.size = Vector2(430, 166)
+	con_distro_inspect.add_child(bg)
+
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(15, 214)
+	scroll.size = Vector2(430, 166)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	con_distro_inspect.add_child(scroll)
+
+	inspect_pkg_vbox = VBoxContainer.new()
+	inspect_pkg_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inspect_pkg_vbox.add_theme_constant_override("separation", 0)
+	scroll.add_child(inspect_pkg_vbox)
+
+	var btn_ok := _add_button(con_distro_inspect, "OK!", Vector2(370, 390), Vector2(75, 30))
+	btn_ok.pressed.connect(func(): con_distro_inspect.visible = false)
+
+func _open_distro_inspect(d: DistroData) -> void:
+	if d == null:
+		return
+	inspected_distro = d
+	_refresh_distro_inspect()
+	center_container(con_distro_inspect)
+	con_distro_inspect.visible = true
+	con_distro_inspect.move_to_front()
+
+func _refresh_distro_inspect() -> void:
+	if inspected_distro == null or con_distro_inspect == null:
+		return
+	var d := inspected_distro
+	var is_me := (d == GameManager.my_distro)
+	var rank := GameManager._get_my_rank() if is_me else GameManager._get_rival_rank(d)
+	var role_str := "Your Distro" if is_me else (d.ai_personality.capitalize() if not d.ai_personality.is_empty() else "Rival")
+	var ver_shown := d.released_ver if d.released_ver > 0 else d.version
+	inspect_lbl_title.text = "%s v%d.0  (#%d — %s)" % [d.name, ver_shown, rank, role_str]
+
+	var delta_str := ""
+	if d.user_history.size() >= 2:
+		var diff := d.user_history[d.user_history.size() - 1] - d.user_history[0]
+		delta_str = " (%s%d / %dd)" % ["+" if diff >= 0 else "", diff, d.user_history.size() - 1]
+	inspect_lbl_stats.text = "Users: %d%s   |   Size: %d MB   |   Bugs: %d   |   Hype: %d" % [
+		d.users, delta_str, d.get_distro_size_in_mb(), d.get_distro_bugs(), d.hype
+	]
+
+	inspect_graph.history = d.user_history.duplicate()
+	inspect_graph.queue_redraw()
+
+	inspect_lbl_pkgs.text = "Included Packages (%d):" % d.packages_included.size()
+	for child in inspect_pkg_vbox.get_children():
+		child.queue_free()
+
+	var row_i := 0
+	for pkg_idx in d.packages_included:
+		if pkg_idx < 0 or pkg_idx >= GameManager.packages_available.size():
+			continue
+		var p := GameManager.packages_available[pkg_idx]
+		var row := ColorRect.new()
+		row.custom_minimum_size = Vector2(414, 26)
+		row.color = Color.WHITE if row_i % 2 == 0 else Color8(242, 242, 242)
+
+		var tag := ""
+		if p.is_abandoned:
+			tag = " [ABANDONED]"
+		elif not p.is_open_source:
+			tag = " [Closed]"
+
+		var l_name := _add_label(row, "%s %d.0 — %s%s" % [p.name, p.version, p.get_category_name(), tag], Vector2(8, 0), Vector2(275, 26), 10)
+		l_name.add_theme_color_override("font_color", Color8(160, 30, 30) if p.is_abandoned else Color.BLACK)
+		l_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+		var l_meta := _add_label(row, "%d MB | %d bugs" % [p.size_in_mb, p.bugs], Vector2(285, 0), Vector2(124, 26), 10, HORIZONTAL_ALIGNMENT_RIGHT)
+		l_meta.add_theme_color_override("font_color", Color8(70, 70, 70))
+
+		inspect_pkg_vbox.add_child(row)
+		row_i += 1
 
 func _build_con_notifications() -> void:
 	con_notifications = DraggableWindow.new()
@@ -1593,6 +1846,10 @@ func _build_con_package_selection() -> void:
 	pkg_vbox.add_theme_constant_override("separation", 0)
 	scroll.add_child(pkg_vbox)
 
+	btn_auto_select = _add_button(con_package_selection, "Auto-Select", Vector2(15, 405), Vector2(115, 30))
+	_set_desktop_tooltip(btn_auto_select, "Automatically pick a balanced starter lineup under the media size limit")
+	btn_auto_select.pressed.connect(_auto_select_starter_packages)
+
 	var opt_sort := OptionButton.new()
 	opt_sort.position = Vector2(270, 405) # Moved up from 415
 	opt_sort.size = Vector2(230, 30)
@@ -1625,11 +1882,84 @@ func _build_con_package_selection() -> void:
 	var btn_ok := _add_button(con_package_selection, "OK!", Vector2(510, 405), Vector2(75, 30)) # Moved up from 415
 	btn_ok.pressed.connect(_on_package_selection_ok)
 
+func _auto_select_starter_packages() -> void:
+	var d := GameManager.my_distro
+	if d == null or GameManager.packages_available.is_empty():
+		return
+
+	d.packages_included.clear()
+	d.workers_paid_assigned.clear()
+	d.workers_volunteers_assigned.clear()
+
+	var budget := int(float(GameManager.max_media_mb) * 0.85)
+	var cur_size := 0
+	var T := PackageData.SoftwareType
+	var core_order := [
+		T.DESKTOP_ENVIRONMENT,
+		T.WEB_BROWSER,
+		T.OFFICE_SUITE,
+		T.GAME,
+		T.GRAPHICS_EDITING,
+		T.UTILITY,
+		T.COMMUNICATION,
+		T.MULTIMEDIA,
+		T.PROGRAMMING
+	]
+
+	# Pick 1 solid, reasonably compact starter from each category
+	for cat in core_order:
+		var cands: Array[Dictionary] = []
+		for i in range(GameManager.packages_available.size()):
+			var p := GameManager.packages_available[i]
+			if p.type_of_software != cat or p.is_abandoned:
+				continue
+			if cur_size + p.size_in_mb > budget:
+				continue
+			# Prefer compact, low-bug, popular/high-cred early picks
+			if p.size_in_mb > int(float(budget) * 0.35):
+				continue
+			var score := float(p.popularity) * 1.4 + float(p.nerd_cred) * 1.1 - float(p.bugs) * 3.0 - float(p.size_in_mb) * 0.08
+			if p.is_open_source:
+				score += 4.0
+			cands.append({"idx": i, "score": score})
+		if not cands.is_empty():
+			cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+			var pick_i := int(cands[randi_range(0, mini(2, cands.size() - 1))]["idx"])
+			d.add_package_to_distro(pick_i)
+			cur_size += GameManager.packages_available[pick_i].size_in_mb
+
+	# Top up with 2 lightweight bonus favorites if plenty of room remains
+	for _extra in range(2):
+		if cur_size >= int(float(budget) * 0.75):
+			break
+		var extras: Array[Dictionary] = []
+		for i in range(GameManager.packages_available.size()):
+			if d.is_package_in_distro(i):
+				continue
+			var p := GameManager.packages_available[i]
+			if p.is_abandoned or p.type_of_software in [T.DESKTOP_ENVIRONMENT, T.WEB_BROWSER]:
+				continue
+			if cur_size + p.size_in_mb > budget or p.size_in_mb > 80:
+				continue
+			var score := float(p.popularity) * 1.3 + float(p.nerd_cred) * 1.1 - float(p.bugs) * 3.0 - float(p.size_in_mb) * 0.06
+			extras.append({"idx": i, "score": score})
+		if extras.is_empty():
+			break
+		extras.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+		var pick_i := int(extras[randi_range(0, mini(3, extras.size() - 1))]["idx"])
+		d.add_package_to_distro(pick_i)
+		cur_size += GameManager.packages_available[pick_i].size_in_mb
+
+	_refresh_package_selection()
+	_refresh_distro_stats()
+
 func _refresh_package_selection() -> void:
 	for child in pkg_vbox.get_children():
 		child.queue_free()
 
 	var d := GameManager.my_distro
+	if btn_auto_select != null:
+		btn_auto_select.visible = (d != null and d.released_ver <= 0)
 	
 	var sorted_indices: Array[int] = []
 	for i in range(GameManager.packages_available.size()):
@@ -1748,8 +2078,8 @@ func _on_package_selection_ok() -> void:
 		stats_btn_packages.disabled = true
 		stats_btn_release.disabled = true
 		stats_btn_workers.disabled = true
-		intro_btn_next.text = "Get Started"
-		intro_lbl.text = "Looking good! On the left is the summary for %s 1.0.\n\nDon't let the bug count scare you—you can't fix bugs until you have volunteers and paid workers, and you won't get those until people are actually using your Distro.\n\nWhenever you're ready, hit \"Release Version\" to ship 1.0 to the world and start the clock. We'll worry about squashing bugs later!" % GameManager.my_distro.name
+		intro_btn_next.text = "Next >"
+		intro_lbl.text = "Looking good! On the left is the summary for %s 1.0. Don't sweat the bugs yet—once people use your Distro, volunteers and paid workers will join to squash them.\n\nWatch out: rival distros aren't sitting still! They ship their own releases, swap packages, and chase your users. Click any distro in DistroRank to inspect its 30-day trend graph and package lineup—and ship fresh updates before 180 days or users will drift away!" % GameManager.my_distro.name
 		con_intro.visible = true
 	elif GameManager.my_distro.released_ver > 0:
 		unpause_game()
@@ -2182,6 +2512,15 @@ func _build_con_settings() -> void:
 	)
 	con_settings.add_child(chk_hide_mp3)
 
+	var btn_medals := _add_button(con_settings, "Medals", Vector2(15, 275), Vector2(75, 30))
+	btn_medals.pressed.connect(func():
+		con_settings.visible = false
+		_refresh_medals_list()
+		center_container(con_medals)
+		con_medals.visible = true
+		con_medals.move_to_front()
+	)
+
 	var btn_hotkeys := _add_button(con_settings, "Hotkeys", Vector2(165, 275), Vector2(75, 30))
 	btn_hotkeys.pressed.connect(func():
 		con_settings.visible = false
@@ -2196,6 +2535,80 @@ func _build_con_settings() -> void:
 
 	var btn_ok := _add_button(con_settings, "OK!", Vector2(250, 275), Vector2(75, 30))
 	btn_ok.pressed.connect(func(): con_settings.visible = false)
+
+func _build_con_medals() -> void:
+	con_medals = DraggableWindow.new()
+	con_medals.size = Vector2(460, 450)
+	con_medals.z_index = 95
+	can_main.add_child(con_medals)
+
+	_add_label(con_medals, "Medals", Vector2(15, 12), Vector2(150, 22), 16)
+	medals_lbl_summary = _add_label(con_medals, "", Vector2(15, 38), Vector2(430, 20), 11)
+	medals_lbl_summary.add_theme_color_override("font_color", Color.WHITE)
+
+	var bg := ColorRect.new()
+	bg.color = Color.WHITE
+	bg.position = Vector2(15, 64)
+	bg.size = Vector2(430, 326)
+	con_medals.add_child(bg)
+
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(15, 64)
+	scroll.size = Vector2(430, 326)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	con_medals.add_child(scroll)
+
+	medals_vbox = VBoxContainer.new()
+	medals_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	medals_vbox.add_theme_constant_override("separation", 0)
+	scroll.add_child(medals_vbox)
+
+	var btn_ok := _add_button(con_medals, "OK!", Vector2(370, 400), Vector2(75, 30))
+	btn_ok.pressed.connect(func():
+		con_medals.visible = false
+		_open_settings_window()
+	)
+
+func _update_medals_summary() -> void:
+	if medals_lbl_summary == null:
+		return
+	var total := GameManager.MEDAL_DEFS.size()
+	var unlocked_count := 0
+	for m in GameManager.MEDAL_DEFS:
+		if GameManager.has_medal(m[0]):
+			unlocked_count += 1
+	medals_lbl_summary.text = "Unlocked: %d / %d   |   Playtime: %s" % [unlocked_count, total, GameManager.format_playtime()]
+
+func _refresh_medals_list() -> void:
+	if medals_vbox == null:
+		return
+	for child in medals_vbox.get_children():
+		child.queue_free()
+
+	_update_medals_summary()
+	var total := GameManager.MEDAL_DEFS.size()
+
+	for i in range(total):
+		var m: Array = GameManager.MEDAL_DEFS[i]
+		var is_unlocked := GameManager.has_medal(m[0])
+		var row := ColorRect.new()
+		row.custom_minimum_size = Vector2(414, 42)
+		if is_unlocked:
+			row.color = Color8(220, 240, 222) if i % 2 == 0 else Color8(208, 234, 211)
+		else:
+			row.color = Color.WHITE if i % 2 == 0 else Color8(242, 242, 242)
+
+		var badge := "★ " if is_unlocked else "○ "
+		var l_title := _add_label(row, badge + m[1], Vector2(10, 4), Vector2(290, 18), 12)
+		l_title.add_theme_color_override("font_color", Color.BLACK if is_unlocked else Color8(110, 110, 110))
+
+		var l_status := _add_label(row, "UNLOCKED" if is_unlocked else "LOCKED", Vector2(305, 4), Vector2(100, 18), 10, HORIZONTAL_ALIGNMENT_RIGHT)
+		l_status.add_theme_color_override("font_color", Color8(30, 115, 50) if is_unlocked else Color8(140, 140, 140))
+
+		var l_desc := _add_label(row, m[2], Vector2(10, 22), Vector2(395, 16), 10)
+		l_desc.add_theme_color_override("font_color", Color8(50, 50, 50) if is_unlocked else Color8(130, 130, 130))
+
+		medals_vbox.add_child(row)
 
 func _build_con_hotkeys() -> void:
 	con_hotkeys = DraggableWindow.new()
@@ -2572,6 +2985,8 @@ func _build_con_mp3_player() -> void:
 	can_main.add_child(con_mp3_player)
 
 	_add_label(con_mp3_player, "MP3 Player", Vector2(15, 12), Vector2(200, 20), 16)
+	lbl_mp3_time = _add_label(con_mp3_player, "0:00 / 0:00", Vector2(220, 14), Vector2(165, 20), 12, HORIZONTAL_ALIGNMENT_RIGHT)
+	lbl_mp3_time.add_theme_color_override("font_color", Color.WHITE)
 
 	# --- Control Buttons (Centered at Y=45) ---
 	var sb_icon_btn := StyleBoxFlat.new()
@@ -2753,8 +3168,13 @@ func _refresh_mp3_list() -> void:
 		row.add_child(chk)
 
 		var display_title = "%d. %s" % [i + 1, track["title"]]
-		var l_title := _add_label(row, display_title, Vector2(45, 0), Vector2(300, 30), 11)
+		var l_title := _add_label(row, display_title, Vector2(45, 0), Vector2(260, 30), 11)
 		l_title.add_theme_color_override("font_color", Color.WHITE if is_selected else Color.BLACK)
+		l_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+		var dur_str := _format_mmss(track["stream"].get_length()) if track["stream"] != null else ""
+		var l_dur := _add_label(row, dur_str, Vector2(308, 0), Vector2(45, 30), 10, HORIZONTAL_ALIGNMENT_RIGHT)
+		l_dur.add_theme_color_override("font_color", Color.WHITE if is_selected else Color8(90, 90, 90))
 		
 		playlist_vbox.add_child(row)
 
@@ -3190,7 +3610,7 @@ func _setup_initial_positions() -> void:
 			else:
 				center_container(beside)
 
-	for centered in [con_main_menu, con_intro, con_new_release, con_settings, con_hotkeys, con_confirm_release, con_confirm_quit, con_confirm_desktop, con_confirm_save, con_credits, con_license, con_music, con_mp3_player, con_adventure, con_adventure_license, con_confirm_leave_adventure]:
+	for centered in [con_main_menu, con_intro, con_new_release, con_settings, con_hotkeys, con_medals, con_distro_inspect, con_confirm_release, con_confirm_quit, con_confirm_desktop, con_confirm_save, con_credits, con_license, con_music, con_mp3_player, con_adventure, con_adventure_license, con_confirm_leave_adventure]:
 		if centered != null:
 			center_container(centered)
 
@@ -3253,6 +3673,12 @@ func _on_day_timer_timeout() -> void:
 		GameManager.increment_by_a_day()
 
 func _update_system_time() -> void:
+	if GameManager.my_distro != null and con_main_menu != null and not con_main_menu.visible and not con_intro.visible:
+		GameManager.playtime_seconds += 1.0
+		if con_medals != null and con_medals.visible:
+			_update_medals_summary()
+	if con_mp3_player != null and con_mp3_player.visible:
+		_update_mp3_time_label()
 	if sys_time_format == 0:
 		lbl_sys_time.visible = false
 		if lbl_date != null:
@@ -3293,6 +3719,8 @@ func _on_stats_updated() -> void:
 		_refresh_overview()
 	if con_distro_rank.visible:
 		_refresh_distro_rank()
+	if con_distro_inspect != null and con_distro_inspect.visible:
+		_refresh_distro_inspect()
 
 func _on_message_added(_msg: String, _date: int) -> void:
 	_refresh_notifications()
@@ -3330,6 +3758,7 @@ func _on_new_release_ok_clicked() -> void:
 
 	GameManager.my_distro.release_new_version()
 	GameManager.triggered_milestones.erase("stale_release_warn")
+	GameManager.check_medals()
 	con_new_release.visible = false
 	unpause_game()
 	show_main_hud()

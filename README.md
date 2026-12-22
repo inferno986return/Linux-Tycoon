@@ -27,30 +27,30 @@ While preserving the core mechanics, classic pixel aesthetic, and dry satirical 
 * **Top Bar Mini-Player:** Displays the current track ticker with an authentic music note icon alongside quick Skip and Mute controls.
 * **Full CorsixTH-Inspired Jukebox Window:** Click the list icon to open the dedicated MP3 Player window featuring:
   * Individual track checkboxes to include or exclude songs from playback.
-  * Dedicated mechanical-style controls: **Play**, **Pause**, **Stop**, **Skip Previous/Next**, and **Shuffle**.
+  * Dedicated mechanical-style controls: **Play**, **Pause**, **Stop**, **Skip Previous/Next**, and **Shuffle**, plus live elapsed/total track time, per-track durations, and hardware media keyboard key support.
   * Quick **Enable All** and **Disable All** playlist buttons.
   * Active track row highlighting with crisp white text contrast.
   * Includes 10 royalty-free downtempo and acid-jazz tracks from Pixabay artists.
 
-### 🖥️ Modernized UI & HUD Layout
-* **Normalized Window Layout (850x500 Target):** Main panels (Development Stats, Bryan Notifications, and DistroRank) are vertically locked and padded so buttons never touch window borders.
-* **Expanded DistroRank:** View up to 14 competing distros at once without cramped scrolling.
-* **System Clock:** A customizable real-world clock at the top-left (12-hour, 24-hour, optional seconds, or disabled) so you don't lose track of time managing packages.
-* **Dynamic Header Date:** The in-game calendar date dynamically centers itself in the available top-bar space.
-* **Google Material Icons:** Clean icon buttons for top-bar functions and worker assignments with Ubuntu-style (black background, white text) hover tooltips on desktop builds.
+### 🖥️ Modernized UI, Scaling & Controls
+* **HiDPI & 4K-Ready Crisp Text:** Pixel-art window borders remain sharp nearest-neighbor while text and UI controls use linear oversampling with full HiDPI support from 850×500 up through 1080p, 1440p, and 4K.
+* **Game Speeds & Rebindable Hotkeys:** Cycle between **Paused (`0`)**, **Normal (`1`)**, **Fast 2× (`2`)**, and **Extreme 3× (`3`)** via the top-bar speed button or keyboard. Includes full rebindable hotkeys in **Settings > Hotkeys** (`Space`, `0`–`3`, `P` Packages, `A` Workers, `S` Save, `F5` Quicksave, `M` MP3 Player, `Esc` Back/Quit).
+* **Click-to-Inspect DistroRank:** Click any distro in DistroRank to view its 30-day user trend line graph, current package lineup, AI archetype, bugs, and size.
+* **System Clock & Calendar Tooltip:** Customizable real-world clock at the top-left (12-hour, 24-hour, optional seconds, or disabled) plus an elapsed in-game days/seconds tooltip on the calendar.
+* **Medals & Playtime Tracking:** Unlock 12 Newgrounds-style Medals (Top 10, #1 Dynasty, 100k/150k users, Zero Bugs, Got a Flash Drive?, 10/20/50/100-year milestones) and track save playtime under **Settings > Medals**.
 * **Z-Index Layer Management:** Modal dialogs (*Save Overwrite*, *Release Version*, and *Quit Confirmation*) always lock to the top layer (`z_index = 100`) so they never get hidden behind draggable windows.
 
-### 📦 Enhanced Package & Worker Management
-* **Package Selection Sorting:** Multi-criteria sorting dropdown supporting Default, Alphabetical, Bug Count, Nerd Cred, Open Source status, Popularity, and Size (MB).
-* **Worker Assignment Up-Opening Sort:** Sort assigned workers by Default, Alphabetical, Bug Count, Paid Workers Assigned, or Volunteers Assigned.
-* **Aligned Control Steppers:** `+` and `-` worker assignment buttons are neatly aligned with total volunteer and paid worker availability counters.
-* **Distro Stats Window:** A shorter Distro Stats Window without the buttons shows when editing packages and assigning workers as a convenient point of reference.
+### 📦 Enhanced Package, Rival AI & Worker Management
+* **91 Packages Across Three Media Eras:** Expanded from 33 to **91 packages** spanning all 9 categories—from compact early CD-era tools to massive late-game suites designed for the **4.7 GB DVD Era (Year 10)** and **8 GB USB Flash Drive Era (Year 20)**.
+* **Dynamic Rival Distro AI:** All 24 competing distros (including newly active underdogs *nadrimajstorux*, *Tauser Linux*, and *Mattian*) have distinct personalities (*Mainstream*, *Nerd*, *Gaming*, *Minimalist*, *Balanced*), perform background bug maintenance, ship periodic releases, swap out weak/abandoned packages, and expand their lineups as DVD and USB eras unlock.
+* **Robust Package & Worker Sorting:** Package Selection supports Default, Selected First, Unselected First, Alphabetical, Category, Bug Count, Nerd Cred, Open Source status, Popularity, and Size (MB); Worker Assignment sorts by Default, Alphabetical, Bug Count, Paid Workers, or Volunteers.
+* **Balanced Progression:** Features a progressive 180+ day stale-release penalty, logarithmic worker recruitment caps, and a negative-logarithm volunteer recruitment tradeoff when sacrificing workers.
+* **Compact Distro Stats Reference:** A compact Distro Stats panel remains visible beside Edit Packages, Assign Workers, and Sacrifice Worker for live feedback.
 
-### 🐐 Bryan's Guidance & Feedback
-* **Expanded 60-Event Deck & Tabletop Roll Engine:** More than doubled the original 23 random events to **60**—adding modern Linux-world satire (including a global Windews cybersecurity outage, stealthy backdoor catches, init-system flamewars, social media PR disasters, and patent trolls). Replaced the original `0–300` flat roll with a decoupled two-step tabletop system: a **1d20 daily encounter check** (10% steady trigger rate) followed by a **50-card draw**, so expanding the event pool never unbalances game pacing.
-* **CD Size Warning:** Bryan now warns you the moment your distribution exceeds **700 MB**, letting you know that exceeding standard CD-ROM capacity will begin hurting your daily user conversion on older hardware.
-* **Varied Community Notifications:** New volunteers, hires, and save confirmations now cycle through randomized notification dialogs rather than repetitive static text.
-* **DVD Size:** After 10 in-game years you get 4.7GB of space without scrutiny and some package bloat to compensate which makes space for more packages in the future.
+### 🐐 Bryan's Guidance & 75 Real-Life Inspired Events
+* **Expanded 75-Event Deck:** More than tripled the original 23 random events to **75**, packed with Linux-world satire (including Windews security outages, stealthy backdoor catches, open-sourced GPU drivers, ISS space-station Linux migrations, telemetry backlashes, package open/closed-source license flips, upstream abandonment & community forks, and a ReiserFS-inspired headline).
+* **Media Size Warnings & Three Eras:** Bryan warns you if your ISO exceeds the current media cap (`700 MB` CD → `4,700 MB` DVD at Year 10 → `8,192 MB` USB flash drive at Year 20, with realistic software bloat at each transition).
+* **Varied Community Notifications:** New volunteers, hires, and save confirmations cycle through randomized notification dialogs rather than repetitive static text.
 
 ### 🐣 Easter Eggs
 * ***Linux is Badass - The Adventure*:** A functionally complete Choose Your Own Adventure (CHOA) game within Bryan Lunduke's book *Linux is Badass* inspired by his love for text adventure games like *Zork*. You just need to find it first!
