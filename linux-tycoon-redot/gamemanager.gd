@@ -32,6 +32,7 @@ var is_first_worker_paid: bool = true
 var is_first_worker_volunteer: bool = true
 var is_paused: bool = false
 var new_linux_users_daily: int = 50
+var base_daily_users: int = 50
 var max_media_mb: int = 700
 var active_scenario_name: String = "Standard"
 var active_scenario_raw: String = ""
@@ -41,6 +42,10 @@ var start_date: int = 0
 var has_entered_dvd_era: bool = false
 var has_entered_usb_era: bool = false
 var volunteers_sacrificed: int = 0
+var event_deck: Array[int] = []
+var recent_events: Array[int] = []
+var event_valence_streak: int = 0
+var _msg_seq: int = 0
 
 var msg_text: Array[String] = []
 var msg_date: Array[int] = []
@@ -125,7 +130,11 @@ func reset_new_game_state() -> void:
 	is_first_worker_paid = true
 	is_first_worker_volunteer = true
 	new_linux_users_daily = 50
+	base_daily_users = 50
 	max_media_mb = 700
+	event_deck.clear()
+	recent_events.clear()
+	event_valence_streak = 0
 	msg_text.clear()
 	msg_date.clear()
 
@@ -394,6 +403,16 @@ func increment_by_a_day() -> void:
 			trigger_milestone("zero_bugs", "Wow! Your workers just squashed the very last bug in %s! A zero-bug Linux distro... I never thought I'd see the day! (Enjoy it before they find more tomorrow.)" % my_distro.name)
 		check_medals()
 
+	# Gentle mean reversion for daily Linux adoption rate every ~30 days (prevents runaway inflation)
+	var elapsed_days_total := int(maxf(0.0, float(the_date - start_date) / 86400.0))
+	if elapsed_days_total > 0 and elapsed_days_total % 30 == 0:
+		if new_linux_users_daily > base_daily_users:
+			var cool := maxi(1, int((new_linux_users_daily - base_daily_users) / 15.0))
+			new_linux_users_daily = maxi(base_daily_users, new_linux_users_daily - cool)
+		elif new_linux_users_daily < base_daily_users:
+			var warm := maxi(1, int((base_daily_users - new_linux_users_daily) / 10.0))
+			new_linux_users_daily = mini(base_daily_users, new_linux_users_daily + warm)
+
 	new_day_new_users()
 	new_day_new_workers()
 	new_day_new_bugs()
@@ -419,6 +438,19 @@ func _pick_active_rival() -> DistroData:
 			active.append(d)
 	if active.is_empty():
 		return null
+	return active.pick_random()
+
+func _pick_contender_rival() -> DistroData:
+	var active: Array[DistroData] = []
+	for d in other_distros:
+		if d.packages_included.size() > 0 and d.users > 0:
+			active.append(d)
+	if active.is_empty():
+		return null
+	active.sort_custom(func(a: DistroData, b: DistroData) -> bool: return a.users > b.users)
+	if randi_range(1, 10) <= 7:
+		var top_n := mini(12, active.size())
+		return active[randi_range(0, top_n - 1)]
 	return active.pick_random()
 
 func _rival_taste_bias(distro_name: String, pkg_name: String) -> float:
@@ -822,18 +854,41 @@ func new_day_new_users() -> void:
 		d.users = maxi(0, d.users + d.new_user_change)
 		d.record_user_history()
 
+const TOTAL_RANDOM_EVENTS := 80
+
+func _refill_event_deck() -> void:
+	event_deck.clear()
+	for i in range(1, TOTAL_RANDOM_EVENTS + 1):
+		event_deck.append(i)
+	event_deck.shuffle()
+
+func _get_event_valence(ev_id: int, target: DistroData) -> int:
+	# Returns +1 if net positive for player, -1 if net negative for player, 0 if neutral/world
+	var is_player := (target == my_distro)
+	if ev_id in [28, 33, 40, 49, 54, 59, 68]:
+		return 1
+	if ev_id in [17, 23, 37, 50, 78, 79, 80]:
+		return -1
+	if ev_id in [65, 66, 67, 70, 74]:
+		return -1 # Big rival windfall = competitive pressure on player
+	if ev_id == 73:
+		return 1 # Rival telemetry backlash helps player
+	if ev_id in [4, 24, 41]:
+		return 1
+	if ev_id in [5, 76, 77]:
+		return -1
+	if ev_id in [1, 3, 7, 8, 9, 14, 15, 16, 26, 30, 32, 35, 38, 43, 45, 47, 53, 57, 60, 69, 72, 75]:
+		return 1 if is_player else -1
+	if ev_id in [2, 6, 10, 11, 12, 13, 18, 25, 27, 29, 34, 46, 48, 51, 52, 58]:
+		return -1 if is_player else 1
+	return 0
+
 func random_event() -> void:
-	if my_distro.released_ver <= 0:
+	if my_distro.released_ver <= 0 or packages_available.is_empty():
 		return
 
-	# Roll 1: Encounter check (~8.3% daily chance for a lively 75-event deck)
-	if randi_range(1, 12) != 1:
-		return
-
-	# Roll 2: Draw 1 of all 75 events
-	var the_event := randi_range(1, 75)
-
-	if packages_available.is_empty():
+	# Encounter check (~7.1% daily chance -> ~26 real events/year with zero dead fizzles)
+	if randi_range(1, 14) != 1:
 		return
 
 	var active_rivals: Array[DistroData] = []
@@ -841,13 +896,66 @@ func random_event() -> void:
 		if d.packages_included.size() > 0:
 			active_rivals.append(d)
 
-	var target: DistroData = my_distro
-	if not active_rivals.is_empty() and randi_range(1, 5) != 2:
-		target = active_rivals.pick_random()
-	var rival_target: DistroData = _pick_active_rival()
+	# Storyteller pacing: prevent long streaks and add subtle King-of-the-Hill tension
+	var my_rank := _get_my_rank()
+	var avoid_valence := 0
+	if event_valence_streak >= 2:
+		avoid_valence = 1
+	elif event_valence_streak <= -2:
+		avoid_valence = -1
+	elif my_rank == 1 and randi_range(1, 5) == 1:
+		avoid_valence = 1
+	elif my_rank > 15 and event_valence_streak <= -1 and randi_range(1, 2) == 1:
+		avoid_valence = -1
 
-	var the_pack := randi_range(0, packages_available.size() - 1)
-	var pkg := packages_available[the_pack]
+	var deferred: Array[int] = []
+	for attempt in range(18):
+		if event_deck.is_empty():
+			_refill_event_deck()
+		var the_event: int = event_deck.pop_back()
+		if the_event in recent_events and attempt < 14:
+			deferred.append(the_event)
+			continue
+
+		var target: DistroData = my_distro
+		if not active_rivals.is_empty() and randi_range(1, 4) != 1:
+			target = active_rivals.pick_random()
+		var rival_target: DistroData = _pick_contender_rival()
+
+		var val := _get_event_valence(the_event, target)
+		# If Storyteller wants to break a streak on a shared target event, gently flip target between player/rival
+		if avoid_valence != 0 and val == avoid_valence and not active_rivals.is_empty():
+			var alt_target: DistroData = active_rivals.pick_random() if target == my_distro else my_distro
+			if _get_event_valence(the_event, alt_target) != avoid_valence:
+				target = alt_target
+				val = _get_event_valence(the_event, target)
+
+		if avoid_valence != 0 and val == avoid_valence and attempt < 14:
+			deferred.append(the_event)
+			continue
+
+		var pkg := packages_available[randi_range(0, packages_available.size() - 1)]
+		var seq_before := _msg_seq
+		_execute_event(the_event, target, rival_target, pkg)
+		if _msg_seq > seq_before:
+			recent_events.append(the_event)
+			if recent_events.size() > 18:
+				recent_events.pop_front()
+			if val > 0:
+				event_valence_streak = maxi(1, event_valence_streak + 1)
+			elif val < 0:
+				event_valence_streak = mini(-1, event_valence_streak - 1)
+			elif event_valence_streak > 0:
+				event_valence_streak -= 1
+			elif event_valence_streak < 0:
+				event_valence_streak += 1
+			break
+
+	# Return any deferred cards to the bottom of the deck so they stay in circulation
+	for d_ev in deferred:
+		event_deck.push_front(d_ev)
+
+func _execute_event(the_event: int, target: DistroData, rival_target: DistroData, pkg: PackageData) -> void:
 	var T := PackageData.SoftwareType
 
 	match the_event:
@@ -1177,11 +1285,11 @@ func random_event() -> void:
 				my_distro.hype += 20
 				show_message("You won a Free Software Foundation micro-grant! Funded 1 paid worker and boosted %s's reputation! (+1 paid worker, +20 hype)" % my_distro.name)
 		69: # Good: Stubborn GPU Vendor Open-Sources Drivers (NVIDIA nod)
-			new_linux_users_daily += 15
-			if my_distro.released_ver > 0:
-				my_distro.users += 300
-				my_distro.hype += 15
-			show_message("After years of famous public finger-wagging, a notoriously stubborn GPU vendor finally open-sourced its Linux drivers! (+300 users, +15 hype, +15 daily Linux users)")
+			if target.released_ver > 0:
+				new_linux_users_daily += 10
+				target.users += 300
+				target.hype += 15
+				show_message("After years of famous public finger-wagging, a notoriously stubborn GPU vendor finally open-sourced its Linux drivers—and %s shipped them first! (+300 users, +15 hype)" % target.name)
 		70: # Positive Rival: Big Tech Backing
 			if rival_target != null:
 				rival_target.users += 500
@@ -1220,18 +1328,48 @@ func random_event() -> void:
 				rival_target.hype += 20
 				show_message("Gamers ported %s to a popular Linux gaming handheld and it runs like a dream! (+700 users, +20 hype)" % rival_target.name)
 		75: # Good: Independent Security Audit (OpenSSL/Heartbleed aftermath nod)
-			if my_distro.released_ver > 0:
-				if my_distro.get_distro_bugs() <= 10:
-					my_distro.users += 400
-					my_distro.hype += 20
-					show_message("An independent security firm audited %s and found zero critical flaws! (+400 users, +20 hype)" % my_distro.name)
+			if target.released_ver > 0:
+				if target.get_distro_bugs() <= 10:
+					target.users += 350
+					target.hype += 20
+					show_message("An independent security firm audited %s and found zero critical flaws! (+350 users, +20 hype)" % target.name)
 				else:
-					my_distro.hype += 10
-					if not my_distro.packages_included.is_empty():
-						packages_available[my_distro.packages_included.pick_random()].remove_a_bug()
-					show_message("Security researchers audited %s and submitted a clean upstream patch! (+10 hype, -1 bug)" % my_distro.name)
+					target.hype += 10
+					if not target.packages_included.is_empty():
+						packages_available[target.packages_included.pick_random()].remove_a_bug()
+					show_message("Security researchers audited %s and submitted a clean upstream patch! (+10 hype, -1 bug)" % target.name)
+		76: # Global Downward: Windews Linux Subsystem (WSL nod)
+			new_linux_users_daily = maxi(10, new_linux_users_daily - 20)
+			show_message("Windews just shipped a built-in Linux terminal subsystem. Fence-sitters are staying put for now. (-20 daily Linux users)")
+		77: # Global Downward: Locked-Down Laptop Firmware (Secure Boot nod)
+			new_linux_users_daily = maxi(10, new_linux_users_daily - 15)
+			show_message("Major laptop makers started shipping locked-down firmware that refuses to boot unsigned kernels out of the box. (-15 daily Linux users)")
+		78: # Player Bad: Mirror & Build Server DDoS
+			if my_distro.released_ver > 0 and my_distro.users > 0:
+				var lost := maxi(50, roundi(float(my_distro.users) * 0.01))
+				my_distro.users = maxi(0, my_distro.users - lost)
+				my_distro.hype -= 15
+				show_message("A massive botnet DDoS'd %s's main download mirrors for 48 hours! Frustrated newcomers gave up waiting for the ISO. (-%d users, -15 hype)" % [my_distro.name, lost])
+		79: # Player Bad: Community Schism & Fork
+			if my_distro.released_ver > 0 and my_distro.users > 0:
+				var lost := maxi(40, roundi(float(my_distro.users) * 0.01))
+				my_distro.users = maxi(0, my_distro.users - lost)
+				if my_distro.get_distro_worker_available_volunteer() > 0:
+					my_distro.workers_volunteers -= 1
+					my_distro.hype -= 15
+					show_message("A heated governance argument split your community! A vocal group forked %s and took users and a volunteer with them. (-%d users, -1 volunteer, -15 hype)" % [my_distro.name, lost])
+				else:
+					my_distro.hype -= 20
+					show_message("A heated governance argument split your community! A vocal group forked %s over the default theme. (-%d users, -20 hype)" % [my_distro.name, lost])
+		80: # Player Bad: Kernel Wi-Fi / Sleep Regression
+			if my_distro.released_ver > 0 and not my_distro.packages_included.is_empty():
+				var reg_pkg := packages_available[my_distro.packages_included.pick_random()]
+				reg_pkg.bugs += 4
+				my_distro.hype -= 15
+				show_message("A sneaky kernel update broke Wi-Fi and sleep mode on thousands of %s laptops! Forums are on fire. (+4 bugs to %s, -15 hype)" % [my_distro.name, reg_pkg.name])
 
 func show_message(the_msg: String) -> void:
+	_msg_seq += 1
 	msg_text.append(the_msg)
 	msg_date.append(the_date)
 	if msg_text.size() > 31: # Xojo Ubound > 30
@@ -1284,6 +1422,7 @@ func generate_save_json() -> String:
 		"local_distro": my_distro.name,
 		"rules": {
 			"daily_users": new_linux_users_daily,
+			"base_daily_users": base_daily_users,
 			"max_media_mb": max_media_mb,
 			"start_date": start_date,
 			"has_entered_dvd_era": has_entered_dvd_era,
@@ -1331,6 +1470,10 @@ func load_json_string(json_content: String, is_save_file: bool, fallback_name: S
 	if rules is Dictionary:
 		if rules.has("daily_users"):
 			new_linux_users_daily = maxi(10, int(rules["daily_users"]))
+			if not is_save_file:
+				base_daily_users = new_linux_users_daily
+		if rules.has("base_daily_users"):
+			base_daily_users = maxi(10, int(rules["base_daily_users"]))
 		if rules.has("max_media_mb"):
 			max_media_mb = maxi(1, int(rules["max_media_mb"]))
 		if rules.has("has_entered_dvd_era"):

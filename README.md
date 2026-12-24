@@ -47,8 +47,8 @@ While preserving the core mechanics, classic pixel aesthetic, and dry satirical 
 * **Balanced Progression:** Features a progressive 180+ day stale-release penalty, logarithmic worker recruitment caps, and a negative-logarithm volunteer recruitment tradeoff when sacrificing workers.
 * **Compact Distro Stats Reference:** A compact Distro Stats panel remains visible beside Edit Packages, Assign Workers, and Sacrifice Worker for live feedback.
 
-### 🐐 Bryan's Guidance & 75 Real-Life Inspired Events
-* **Expanded 75-Event Deck:** More than tripled the original 23 random events to **75**, packed with Linux-world satire (including Windews security outages, stealthy backdoor catches, open-sourced GPU drivers, ISS space-station Linux migrations, telemetry backlashes, package open/closed-source license flips, upstream abandonment & community forks, and a ReiserFS-inspired headline).
+### 🐐 Bryan's Guidance & 80 Real-Life Inspired Events
+* **Expanded 80-Event Deck & Storyteller Event Director:** More than tripled the original 23 random events to **80**, driven by a shuffle-bag director with an 18-event repeat cooldown, automatic redraws on inapplicable conditional cards, anti-streak pacing, contender-weighted rival events, and gentle mean reversion on daily Linux user adoption. Packed with Linux-world satire (including Windews security outages, WSL & locked firmware setbacks, stealthy backdoor catches, open-sourced GPU drivers, ISS space-station Linux migrations, telemetry backlashes, package open/closed-source license flips, upstream abandonment & community forks, and a ReiserFS-inspired headline).
 * **Media Size Warnings & Three Eras:** Bryan warns you if your ISO exceeds the current media cap (`700 MB` CD → `4,700 MB` DVD at Year 10 → `8,192 MB` USB flash drive at Year 20, with realistic software bloat at each transition).
 * **Varied Community Notifications:** New volunteers, hires, and save confirmations cycle through randomized notification dialogs rather than repetitive static text.
 
